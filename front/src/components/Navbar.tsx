@@ -23,8 +23,10 @@ const Navbar = () => {
                 <li><Link to="/register" onClick={toggleMobileMenu}>Register</Link></li>
                 <li><Link to="/dashboard" onClick={toggleMobileMenu}>Dashboard</Link></li>
                 <li><Link to="/armario" onClick={toggleMobileMenu}>Armario</Link></li>
-                <li><Link to="/novatos" onClick={toggleMobileMenu}>Novatos</Link></li>
-                
+                <li><Link to="/funcionarios" onClick={toggleMobileMenu}>Ver Funcionarios</Link></li>
+                <li><Link to="/cadastrarfuncionario" onClick={toggleMobileMenu}>Cadastrar Funcionario</Link></li>
+                <li><Link to="/funcionarios/new" onClick={toggleMobileMenu}>Novos Funcionarios</Link></li>
+                <li><Link to="/estoque" onClick={toggleMobileMenu}>Estoque</Link></li>
             </ul>
         </nav>
     );

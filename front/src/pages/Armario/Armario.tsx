@@ -1,19 +1,10 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
 import Papa from 'papaparse';
+import api from '../../services/useApi';
+import { Cabinet } from '../../types/Cabinet';
 
-const apiURL = "192.168.11.95:3003/";
-
-interface Armario {
-	number: number;
-	name: string;
-	situation: string;
-	date: string;
-}
-
-export default function Armario() {
-	const [armarios, setArmarios] = useState<Armario[]>([]);
-	const [modalOpen, setModalOpen] = useState(false);
+const Armario = () => {
+	const [armarios, setArmarios] = useState<Cabinet[]>([]);
 	const [nomeOcupante, setNomeOcupante] = useState('');
 	const [number, setNumber] = useState(0);
 	const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
@@ -21,19 +12,19 @@ export default function Armario() {
 	const [armariosDisponiveis, setArmariosDisponiveis] = useState(0);
 	const [armariosOcupados, setArmariosOcupados] = useState(0);
 
-	// useEffect(() => {
-	// 	fetchArmarios();
-	// }, []);
+	useEffect(() => {
+		fetchArmarios();
+	}, []);
 
 	const fetchArmarios = async () => {
 		try {
-			const res = await axios.get(`${apiURL}/wardrobes`);
+			const res = await api.get('/getcabinets');
+			console.log(res.data);
 			setArmarios(res.data);
-
-			const armariosDisponiveis = res.data.filter((armario: Armario) => armario.situation === 'Disponível').length;
-			const armariosOcupados = res.data.filter((armario: Armario) => armario.situation === 'Ocupado').length;
-			setArmariosDisponiveis(armariosDisponiveis);
-			setArmariosOcupados(armariosOcupados);
+			const disponiveis = res.data.filter((armario: Cabinet) => armario.situation === 'Disponível');
+			const ocupados = res.data.filter((armario: Cabinet) => armario.situation === 'Ocupado');
+			setArmariosDisponiveis(disponiveis.length);
+			setArmariosOcupados(ocupados.length);
 		} catch (error) {
 			console.log(error);
 		}
@@ -45,9 +36,8 @@ export default function Armario() {
 
 	const handleUpdateWardrobe = async () => {
 		try {
-			await axios.put(`${apiURL}/api/wardrobe/${number}`, { name: nomeOcupante, situation: 'Ocupado', date: new Date().toLocaleDateString() });
+			await api.put(`/cabinet/${number}`, { name: nomeOcupante, situation: 'Ocupado', date: new Date().toLocaleDateString() });
 			fetchArmarios();
-			handleModalClose();
 		} catch (error) {
 			console.log(error);
 		}
@@ -55,9 +45,8 @@ export default function Armario() {
 
 	const handleClearWardrobe = async () => {
 		try {
-			await axios.put(`${apiURL}/api/wardrobe/${number}`, { name: '', situation: 'Disponível', date: '' });
+			await api.put(`/cabinet/${number}`, { name: '', situation: 'Disponível', date: '' });
 			fetchArmarios();
-			handleModalClose();
 		} catch (error) {
 			console.log(error);
 		}
@@ -67,24 +56,17 @@ export default function Armario() {
 		setNomeOcupante(e.target.value);
 	}
 
-	const handleModalOpen = (number: number) => {
-		setNumber(number);
-		setModalOpen(true);
-	}
-
-	const handleModalClose = () => {
-		setModalOpen(false);
-	}
-
 	const handleFilterChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		setFiltro(event.target.value)
 	}
 
-	const sortedArmarios = [...armarios].sort((a: Armario, b: Armario) => {
-		const situationA = a.situation.toLowerCase();
-		const situationB = b.situation.toLowerCase();
+	const sortedArmarios = [...armarios].sort((a: Cabinet, b: Cabinet) => {
+		const situationA = (a.situation && a.situation.toLowerCase()) ?? '';
+		const situationB = (b.situation && b.situation.toLowerCase()) ?? '';
 
-		if (sortOrder === 'asc') {
+		const validateSortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
+
+		if (validateSortOrder === 'asc') {
 			return situationA.localeCompare(situationB);
 		} else {
 			return situationB.localeCompare(situationA);
@@ -93,16 +75,17 @@ export default function Armario() {
 
 	const handleExportCSV = () => {
 		// Extract only the needed columns
-		const csvData = armarios.map(({ number, situation, name, date }) => ({
+		const csvData = armarios.map(({ number, size, sector, situation, date }) => ({
 			NUMERO: number,
+			TAMANHO: size,
+			SETOR: sector,
 			SITUACAO: situation,
-			NOME: name,
 			DATA: date,
 		}));
 
 		// Create CSV string manually
 		const csv = Papa.unparse(csvData, {
-			columns: ['NUMERO', 'SITUACAO', 'NOME', 'DATA'],
+			columns: ['NUMERO', 'TAMANHO', 'SETOR', 'SITUACAO', 'DATA'],
 			delimiter: ';',
 		});
 
@@ -126,51 +109,54 @@ export default function Armario() {
 			</div>
 			<div style={{ width: '80vw', height: '600px', margin: 'auto' }}>
 				<div className="h-100 overflow-y-auto ">
-
-					<table className='table table-striped table-bordered table-hover' style={{ width: '100%', borderCollapse: 'collapse'}}>
+					<table className='table table-striped table-bordered table-hover' style={{ width: '100%', borderCollapse: 'collapse' }}>
 						<thead>
 							<tr>
 								<th style={{ width: '5%' }}>Número</th>
+								<th style={{ width: '15%', textAlign: 'center' }}>Tamanho - Setor</th>
 								<th style={{ width: '15%' }}>Situação</th>
-								<th style={{ width: '62%' }}>Nome</th>
+								<th style={{ width: '45%' }}>Nome</th>
 								<th style={{ width: '' }} >Data</th>
 								<th>...</th>
 							</tr>
 						</thead>
 						<tbody>
 							{Array.isArray(sortedArmarios) && sortedArmarios
-								.filter(armario => armario.name.toLocaleLowerCase().includes(filtro.toLowerCase()))
-								.map((armario: Armario) => (
-									<tr key={armario.number} >
+								.filter(armario => armario.number && armario.number.toString().includes(filtro)) // Ensure `armario.number` exists before calling toString()
+								.map((armario: Cabinet) => (
+									<tr key={armario.number}>  {/* Ensure `armario.number` exists before using it as a key */}
 										<td className='text-center'>{armario.number}</td>
+										<td className='text-center'>{armario.sector} - {armario.size}</td>
 										<td className={getRowColorClass(armario.situation)}>{armario.situation}</td>
-										<td>{armario.name}</td>
 										<td>{armario.date}</td>
-										<td><button className='btn btn-danger' onClick={() => handleModalOpen(armario.number)}> Atualizar </button></td>
+										<td>{armario.employeeId}</td>
+										<td><button className='btn btn-danger' data-bs-toggle="modal" data-bs-target="#staticBackdrop"> Atualizar </button></td>
 									</tr>
 								))}
 						</tbody>
 					</table>
 				</div>
 			</div>
-			{modalOpen && (
-				<div className="modal" style={{ display: 'block' }}>
+			<div className="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabIndex={-1} aria-labelledby="staticBackdropLabel" aria-hidden="true">
+				<div className="modal-dialog modal-dialog-centered">
 					<div className="modal-content">
-						<span className="close" onClick={handleModalClose}>
-							&times;
-						</span>
-						<h2>Atualizar Armário</h2>
-						<label>
-							Nome do Ocupante:
-						</label>
-						<input type="text" className='form-control mb-3' value={nomeOcupante} onChange={handleNameChange} />
-						<div className='d-flex justify-content-around'>
-							<button className="btn btn-primary w-30" onClick={() => handleUpdateWardrobe()}>Confirmar</button>
-							<button className='btn btn-danger w-30' onClick={() => handleClearWardrobe()}>Desocupar</button>
+						<div className="modal-header">
+							<h1 className="modal-title fs-5" id="staticBackdropLabel">Atualizar Armário</h1>
+							<button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+						</div>
+						<div className="modal-body">
+							<label>
+								Nome do Ocupante:
+							</label>
+							<input type="text" className='form-control mb-3' value={nomeOcupante} onChange={handleNameChange} />
+						</div>
+						<div className="modal-footer">
+							<button type="button" className="btn btn-primary" data-bs-dismiss="modal" onClick={() => handleUpdateWardrobe()}>Ocupar </button>
+							<button type="button" className="btn btn-danger" data-bs-dismiss="modal" onClick={() => handleClearWardrobe()}>Liberar</button>
 						</div>
 					</div>
 				</div>
-			)}
+			</div>
 
 
 			<div className='text-center fw-bold'>
@@ -187,3 +173,5 @@ export default function Armario() {
 
 	);
 }
+
+export default Armario;

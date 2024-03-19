@@ -1,13 +1,14 @@
 import prisma from '../../database/client.js'
 
 async function createItem(req, res) {
-    const { id, name, ean, type, sector, size} = req.body;
+    const { id, name, quantity, ean, type, sector, size} = req.body;
 
     try {
         const newItem = await prisma.item.create({
             data: {
                 id,
                 name,
+                quantity,
                 ean,
                 type,
                 sector,
@@ -52,7 +53,7 @@ async function getItems(req, res) {
 
 async function updateItem(req, res) {
     const { id } = req.params;
-    const { name, ean, type, sector, size } = req.body;
+    const { name, ean, quantity, type, sector, size } = req.body;
 
     try {
         const item = await prisma.item.update({
@@ -62,6 +63,7 @@ async function updateItem(req, res) {
             data: {
                 name,
                 ean,
+                quantity,
                 type,
                 sector,
                 size

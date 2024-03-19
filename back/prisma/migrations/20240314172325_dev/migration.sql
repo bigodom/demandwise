@@ -1,6 +1,6 @@
 -- CreateTable
 CREATE TABLE "User" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "email" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "login" TEXT NOT NULL,
@@ -12,31 +12,44 @@ CREATE TABLE "User" (
 
 -- CreateTable
 CREATE TABLE "Employee" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
     "company" TEXT NOT NULL,
     "role" TEXT NOT NULL,
     "department" TEXT NOT NULL,
-    "admissionDate" DATE NOT NULL,
-    "shirt_size" INTEGER NOT NULL,
-    "pants_size" INTEGER NOT NULL,
-    "shoes_size" INTEGER NOT NULL,
+    "admissionDate" TIMESTAMP(3) NOT NULL,
+    "shirt_size" TEXT,
+    "pants_size" INTEGER,
+    "shoes_size" INTEGER,
 
     CONSTRAINT "Employee_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Item" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
+    "quantity" INTEGER NOT NULL,
     "ean" BIGINT,
     "type" TEXT NOT NULL,
     "sector" TEXT NOT NULL,
     "size" TEXT,
     "baixa" BOOLEAN,
-    "employeeId" TEXT,
+    "employeeId" INTEGER,
 
     CONSTRAINT "Item_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Withdrawal" (
+    "id" SERIAL NOT NULL,
+    "withdrawalDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "quantity" INTEGER NOT NULL,
+    "writeOff" BOOLEAN NOT NULL,
+    "itemId" INTEGER NOT NULL,
+    "employeeId" INTEGER NOT NULL,
+
+    CONSTRAINT "Withdrawal_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -46,7 +59,7 @@ CREATE TABLE "Cabinet" (
     "sector" TEXT NOT NULL,
     "situation" TEXT NOT NULL,
     "date" DATE,
-    "employeeId" TEXT,
+    "employeeId" INTEGER,
 
     CONSTRAINT "Cabinet_pkey" PRIMARY KEY ("number")
 );
@@ -59,6 +72,12 @@ CREATE UNIQUE INDEX "User_login_key" ON "User"("login");
 
 -- AddForeignKey
 ALTER TABLE "Item" ADD CONSTRAINT "Item_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Withdrawal" ADD CONSTRAINT "Withdrawal_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Withdrawal" ADD CONSTRAINT "Withdrawal_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Cabinet" ADD CONSTRAINT "Cabinet_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE SET NULL ON UPDATE CASCADE;

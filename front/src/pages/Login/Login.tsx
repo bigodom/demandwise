@@ -23,14 +23,14 @@ const Login = () => {
 
     // Adicione sua lógica de autenticação aqui
     
-    try {
-      const api = useApi();
-      api.signin(login, password);
-      console.log(`O usuario ${login} foi autenticado com sucesso!`)
-      navigate('/dashboard');
-    }catch (error) {
-      console.log(error);
-    }
+    // try {
+    //   const api = useApi();
+    //   api.signin(login, password);
+    //   console.log(`O usuario ${login} foi autenticado com sucesso!`)
+    //   navigate('/dashboard');
+    // }catch (error) {
+    //   console.log(error);
+    // }
 
 
     // Redirecionar ou atualizar o estado de autenticação se necessário

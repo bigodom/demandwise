@@ -23,12 +23,12 @@ async function createCabinet(req, res) {
 }
 
 async function getCabinet(req, res) {
-    const { id } = req.params;
+    const { number } = req.params;
 
     try {
         const cabinet = await prisma.cabinet.findUnique({
             where: {
-                id: parseInt(id)
+                number: parseInt(number)
             }
         });
 
@@ -51,16 +51,15 @@ async function getCabinets(req, res) {
 }
 
 async function updateCabinet(req, res) {
-    const { id } = req.params;
-    const { number, size, sector, situation, date, employeeId } = req.body;
+    const { number } = req.params;
+    const { size, sector, situation, date, employeeId } = req.body;
 
     try {
         const cabinet = await prisma.cabinet.update({
             where: {
-                id: parseInt(id)
+                number: parseInt(number)
             },
             data: {
-                number,
                 size,
                 sector,
                 situation,
@@ -77,12 +76,12 @@ async function updateCabinet(req, res) {
 }
 
 async function deleteCabinet(req, res) {
-    const { id } = req.params;
+    const { number } = req.params;
 
     try {
         const cabinet = await prisma.cabinet.delete({
             where: {
-                id: parseInt(id)
+                number: parseInt(number)
             }
         });
 

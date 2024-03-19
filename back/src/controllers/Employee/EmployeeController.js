@@ -44,7 +44,11 @@ async function getEmployee(req, res) {
 
 async function getEmployees(req, res) {
     try {
-        const employees = await prisma.employee.findMany();
+        const employees = await prisma.employee.findMany({
+            orderBy: {
+                admissionDate: 'desc' // Ordena pela data de admissão em ordem ascendente
+            }
+        });
 
         res.json(employees);
     }

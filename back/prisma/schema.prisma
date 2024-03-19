@@ -11,7 +11,7 @@ datasource db {
 }
 
 model User {
-  id       String @id @default(uuid())
+  id       Int    @id @default(autoincrement())
   email    String @unique
   name     String
   login    String @unique
@@ -20,29 +20,38 @@ model User {
 }
 
 model Employee {
-  id            String    @id @default(uuid())
+  id            Int          @id @default(autoincrement())
   name          String
   company       String
   role          String
   department    String
-  admissionDate DateTime  @db.Date
-  shirt_size    Int
-  pants_size    Int
-  shoes_size    Int
-  items         Item[]
+  admissionDate DateTime
+  shirt_size    String?
+  pants_size    Int?
+  shoes_size    Int?
   cabinets      Cabinet[]
+  withdrawals   Withdrawal[]
 }
 
 model Item {
-  id         String    @id @default(uuid())
-  name       String
-  ean        BigInt?
-  type       String
-  sector     String
-  size       String?
-  baixa      Boolean?
-  employee   Employee? @relation(fields: [employeeId], references: [id])
-  employeeId String?
+  id          Int          @id @default(autoincrement())
+  name        String
+  quantity    Int
+  ean         String?
+  type        String
+  sector      String
+  size        String?
+  withdrawals Withdrawal[]
+}
+
+model Withdrawal {
+  id             Int      @id @default(autoincrement())
+  withdrawalDate DateTime @default(now()) // Data de retirada
+  item           Item     @relation(fields: [itemId], references: [id])
+  quantity       Int
+  itemId         Int
+  employee       Employee @relation(fields: [employeeId], references: [id])
+  employeeId     Int
 }
 
 model Cabinet {
@@ -52,5 +61,5 @@ model Cabinet {
   situation  String
   date       DateTime? @db.Date
   employee   Employee? @relation(fields: [employeeId], references: [id])
-  employeeId String?
+  employeeId Int?
 }
