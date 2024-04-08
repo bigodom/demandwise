@@ -3,6 +3,17 @@ import prisma from "../../database/client.js";
 async function giveItem(req, res) {
     const { employeeId, itemId, quantity } = req.body;
 
+    const verifyItem = await prisma.item.findUnique({
+        where: {
+            id: itemId
+        }
+    });
+
+    if (!verifyItem) {
+        //retorne o status 400
+        return res.status(400);
+    }
+
     try {
         const newItem = await prisma.withdrawal.create({
             data: {
@@ -23,11 +34,64 @@ async function giveItem(req, res) {
                 id: itemId
             },
             data: {
-                quantity: item.quantity - quantity
+                quantity: {
+                    decrement: quantity
+                }
             }
         });
 
         res.json(newItem);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+async function returnItem(req, res) {
+    const { id } = req.params;
+
+    try {
+        const item = await prisma.withdrawal.delete({
+            where: {
+                id: parseInt(id)
+            }
+        });
+
+        res.json(item);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+async function returnItemAndAddQuantity(req, res) {
+    const { id } = req.params;
+
+    try {
+        const item = await prisma.withdrawal.findUnique({
+            where: {
+                id: parseInt(id)
+            }
+        });
+
+        const updatedItem = await prisma.item.update({
+            where: {
+                id: item.itemId
+            },
+            data: {
+                quantity: {
+                    increment: item.quantity // Subtrai a quantidade devolvida da quantidade atual do item
+                }
+            }
+        });
+
+        const deletedItem = await prisma.withdrawal.delete({
+            where: {
+                id: parseInt(id)
+            }
+        });
+
+        res.json(deletedItem);
     }
     catch (error) {
         res.json({ error: error.message });
@@ -43,11 +107,6 @@ async function getItensOut(req, res) {
                 employeeId: parseInt(id)
             },
             include: {
-                employee: {
-                    select: {
-                        name: true
-                    }
-                },
                 item: {
                     select: {
                         name: true
@@ -63,7 +122,46 @@ async function getItensOut(req, res) {
     }
 }
 
+async function getWithdrawals(req, res) {
+    try {
+        const withdrawals = await prisma.withdrawal.findMany();
+
+        res.json(withdrawals);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+async function getWithdrawalsOut(req, res) {
+    try {
+        const withdrawals = await prisma.withdrawal.findMany({
+            include: {
+                item: {
+                    select: {
+                        name: true
+                    }
+                },
+                employee: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
+        });
+    
+        res.json(withdrawals);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
 export { 
     getItensOut,
-    giveItem
+    giveItem,
+    returnItem,
+    returnItemAndAddQuantity,
+    getWithdrawals,
+    getWithdrawalsOut
 };

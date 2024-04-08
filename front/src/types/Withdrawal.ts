@@ -1,5 +1,13 @@
 export type Withdrawal = {
     id: number;
-    widrawalDate: string;
+    withdrawalDate: string;
     quantity: number;
+    itemId: number;
+    employeeId: number;
+    item: {
+        name: string;
+    };
+    employee: {
+        name: string;
+    };
 }

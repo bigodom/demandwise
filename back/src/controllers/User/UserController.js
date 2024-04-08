@@ -92,7 +92,7 @@ async function getUsers(req, res) {
     }
 }
 
-async function signin(req, res) {
+async function login(req, res) {
     const { login, password } = req.body;
 
     try {
@@ -102,15 +102,17 @@ async function signin(req, res) {
             }
         });
 
-        if (user.password === password) {
-            res.json(user);
+        if (user) {
+            if (user.password === password) {
+                res.json(user);
+            } else {
+                res.status(401).json({ error: 'Invalid password' });
+            }
+        } else {
+            res.status(404).json({ error: 'User not found' });
         }
-        else {
-            res.json({ error: 'Invalid password' });
-        }
-    }
-    catch (error) {
-        res.json({ error: error.message });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
     }
 }
 
@@ -120,5 +122,5 @@ export {
     updateUser,
     deleteUser,
     getUsers,
-    signin
+    login
 };

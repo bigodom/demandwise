@@ -1,2 +1,0 @@
--- AlterTable
-ALTER TABLE "Item" ALTER COLUMN "ean" SET DATA TYPE TEXT;

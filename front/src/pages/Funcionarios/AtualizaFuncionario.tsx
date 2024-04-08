@@ -1,8 +1,8 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Employee } from "../../types/Employee";
 import { useEffect, useState } from "react";
 import api from "../../services/useApi";
-import { addMinutes, format, formatISO, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 
 const AtualizaFuncionario: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -30,6 +30,8 @@ const AtualizaFuncionario: React.FC = () => {
         getEmployee();
     }, [id]);
 
+    const navigate = useNavigate();
+
     const handleAtualizaFuncionario = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
@@ -37,6 +39,7 @@ const AtualizaFuncionario: React.FC = () => {
 
         try {
             await api.put(`/employee/${id}`, formData);
+            navigate('/funcionarios');
         }catch (error) {
             console.log(error);
         }
@@ -78,7 +81,7 @@ const AtualizaFuncionario: React.FC = () => {
                         </div>
                         <div className="form-group">
                             <label htmlFor="admissionDate">Data de Admissão</label>
-                            <input type="date" className="form-control" id="admissionDate" name="admissionDate" value={formData.admissionDate} onChange={handleDateChange} />
+                            <input type="date" className="form-control" id="admissionDate" name="admissionDate" value={format(formData.admissionDate, 'yyyy-MM-dd')} onChange={handleDateChange} />
                         </div>
                         <div className="form-group">
                             <label htmlFor="shirt_size">Tamanho da Camisa</label>

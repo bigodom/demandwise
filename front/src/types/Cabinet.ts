@@ -4,5 +4,5 @@ export type Cabinet = {
 	sector: string;
 	situation: string;
 	date: string;
-	employeeId: number;
+	name: string;
 }

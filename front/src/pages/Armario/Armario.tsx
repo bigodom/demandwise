@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Papa from 'papaparse';
 import api from '../../services/useApi';
 import { Cabinet } from '../../types/Cabinet';
+import { format } from 'date-fns';
 
 const Armario = () => {
 	const [armarios, setArmarios] = useState<Cabinet[]>([]);
@@ -19,9 +20,8 @@ const Armario = () => {
 	const fetchArmarios = async () => {
 		try {
 			const res = await api.get('/getcabinets');
-			console.log(res.data);
 			setArmarios(res.data);
-			const disponiveis = res.data.filter((armario: Cabinet) => armario.situation === 'Disponível');
+			const disponiveis = res.data.filter((armario: Cabinet) => armario.situation === 'Disponivel');
 			const ocupados = res.data.filter((armario: Cabinet) => armario.situation === 'Ocupado');
 			setArmariosDisponiveis(disponiveis.length);
 			setArmariosOcupados(ocupados.length);
@@ -36,7 +36,8 @@ const Armario = () => {
 
 	const handleUpdateWardrobe = async () => {
 		try {
-			await api.put(`/cabinet/${number}`, { name: nomeOcupante, situation: 'Ocupado', date: new Date().toLocaleDateString() });
+			console.log(number)
+			await api.put(`/cabinet/${number}`, { name: nomeOcupante, situation: 'Ocupado', date: new Date().toISOString() });
 			fetchArmarios();
 		} catch (error) {
 			console.log(error);
@@ -45,7 +46,7 @@ const Armario = () => {
 
 	const handleClearWardrobe = async () => {
 		try {
-			await api.put(`/cabinet/${number}`, { name: '', situation: 'Disponível', date: '' });
+			await api.put(`/cabinet/${number}`, { name: '', situation: 'Disponivel', date: null });
 			fetchArmarios();
 		} catch (error) {
 			console.log(error);
@@ -102,12 +103,12 @@ const Armario = () => {
 	};
 
 	return (
-		<div>
-			<div style={{ width: '80vw', margin: 'auto' }}>
+		<div className='container-lg'>
+			<div>
 				<h1 className='text-center my-5' >Lista de Armários</h1>
 				<input type="text" className='form-control mb-3' placeholder='Digite o número do armário ou o nome da pessoa' value={filtro} onChange={handleFilterChange} />
 			</div>
-			<div style={{ width: '80vw', height: '600px', margin: 'auto' }}>
+			<div style={{ height: '600px'}}>
 				<div className="h-100 overflow-y-auto ">
 					<table className='table table-striped table-bordered table-hover' style={{ width: '100%', borderCollapse: 'collapse' }}>
 						<thead>
@@ -121,16 +122,15 @@ const Armario = () => {
 							</tr>
 						</thead>
 						<tbody>
-							{Array.isArray(sortedArmarios) && sortedArmarios
-								.filter(armario => armario.number && armario.number.toString().includes(filtro)) // Ensure `armario.number` exists before calling toString()
+							{sortedArmarios.filter((armario: Cabinet) => armario.number.toString().includes(filtro) || armario.name.toLowerCase().includes(filtro.toLowerCase()))
 								.map((armario: Cabinet) => (
 									<tr key={armario.number}>  {/* Ensure `armario.number` exists before using it as a key */}
 										<td className='text-center'>{armario.number}</td>
 										<td className='text-center'>{armario.sector} - {armario.size}</td>
 										<td className={getRowColorClass(armario.situation)}>{armario.situation}</td>
-										<td>{armario.date}</td>
-										<td>{armario.employeeId}</td>
-										<td><button className='btn btn-danger' data-bs-toggle="modal" data-bs-target="#staticBackdrop"> Atualizar </button></td>
+										<td>{armario.name}</td>
+										<td>{armario.date ? format(armario.date, "dd/MM/yyyy HH:mm") : ''}</td>
+										<td><button className='btn btn-danger' data-bs-toggle="modal" data-bs-target="#staticBackdrop" onClick={() => setNumber(armario.number)}> Atualizar </button></td>
 									</tr>
 								))}
 						</tbody>

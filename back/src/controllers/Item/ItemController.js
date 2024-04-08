@@ -47,7 +47,7 @@ async function getItems(req, res) {
         res.json(items);
     }
     catch (error) {
-        res.json({ error: error.message });
+        res.status(500).json({ error: error.message });
     }
 }
 
@@ -94,10 +94,30 @@ async function deleteItem(req, res) {
     }
 }
 
+async function getItemsByName (req, res) {
+    const { name } = req.params;
+
+    try {
+        const items = await prisma.item.findMany({
+            where: {
+                name: {
+                    contains: name
+                }
+            }
+        });
+
+        res.json(items);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
 export {
     createItem,
     getItem,
     getItems,
     updateItem,
-    deleteItem
+    deleteItem,
+    getItemsByName,
 }

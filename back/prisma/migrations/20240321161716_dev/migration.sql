@@ -30,12 +30,10 @@ CREATE TABLE "Item" (
     "id" SERIAL NOT NULL,
     "name" TEXT NOT NULL,
     "quantity" INTEGER NOT NULL,
-    "ean" BIGINT,
+    "ean" TEXT,
     "type" TEXT NOT NULL,
     "sector" TEXT NOT NULL,
     "size" TEXT,
-    "baixa" BOOLEAN,
-    "employeeId" INTEGER,
 
     CONSTRAINT "Item_pkey" PRIMARY KEY ("id")
 );
@@ -45,7 +43,6 @@ CREATE TABLE "Withdrawal" (
     "id" SERIAL NOT NULL,
     "withdrawalDate" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "quantity" INTEGER NOT NULL,
-    "writeOff" BOOLEAN NOT NULL,
     "itemId" INTEGER NOT NULL,
     "employeeId" INTEGER NOT NULL,
 
@@ -58,8 +55,8 @@ CREATE TABLE "Cabinet" (
     "size" TEXT NOT NULL,
     "sector" TEXT NOT NULL,
     "situation" TEXT NOT NULL,
-    "date" DATE,
-    "employeeId" INTEGER,
+    "date" TIMESTAMP(3),
+    "name" TEXT,
 
     CONSTRAINT "Cabinet_pkey" PRIMARY KEY ("number")
 );
@@ -71,13 +68,7 @@ CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 CREATE UNIQUE INDEX "User_login_key" ON "User"("login");
 
 -- AddForeignKey
-ALTER TABLE "Item" ADD CONSTRAINT "Item_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
 ALTER TABLE "Withdrawal" ADD CONSTRAINT "Withdrawal_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "Item"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Withdrawal" ADD CONSTRAINT "Withdrawal_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Cabinet" ADD CONSTRAINT "Cabinet_employeeId_fkey" FOREIGN KEY ("employeeId") REFERENCES "Employee"("id") ON DELETE SET NULL ON UPDATE CASCADE;

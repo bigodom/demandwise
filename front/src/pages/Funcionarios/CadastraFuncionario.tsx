@@ -1,9 +1,11 @@
 import { Employee } from "../../types/Employee";
 import api from "../../services/useApi";
+import { useNavigate } from "react-router-dom";
 
 const CadastraFuncionario: React.FC = () => {
+    const navigate = useNavigate();
 
-    const handleCadastraFuncionario = async (event: React.FormEvent<HTMLFormElement> ) => {
+    const handleCadastraFuncionario = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const formData = new FormData(event.currentTarget);
@@ -11,7 +13,7 @@ const CadastraFuncionario: React.FC = () => {
         const admissionDate = formData.get('admissionDate') as string;
         let adjustedAdmissionDate = admissionDate ? new Date(admissionDate) : new Date(); // Se não houver data, use a data atual
         adjustedAdmissionDate.setHours(adjustedAdmissionDate.getHours() + 4); // Adiciona uma hora à data
-        
+
         const adjustedAdmissionDateISO = adjustedAdmissionDate.toISOString(); // Formata a data para ISO8601     
 
         const data: Employee = {
@@ -29,7 +31,9 @@ const CadastraFuncionario: React.FC = () => {
 
         try {
             await api.post('/employee', data);
-            console.log('Funcionário cadastrado com sucesso!')
+            console.log('Funcionário cadastrado com sucesso!');
+            window.alert("Funcionario Cadastrado com Sucesso");
+            navigate('/funcionarios/new');
         } catch (error) {
             console.log(error);
         }
@@ -38,48 +42,50 @@ const CadastraFuncionario: React.FC = () => {
 
     return (
         <div className="container">
-            <div className="row">
-                <div className="col-12">
-                    <h1>Cadastrar Funcionário</h1>
+            <h1 className="text-center m-3">Cadastrar Funcionário</h1>
+            <form onSubmit={handleCadastraFuncionario}>
+                <div className="d-flex gap-3">
+                    <div className="mb-3 form-floating col-6">
+                        <input type="text" className="form-control" placeholder="nome" id="name" name="name" />
+                        <label htmlFor="name" className="form-label">Nome</label>
+                    </div>
+                    <div className="mb-3 form-floating col-auto">
+                        <input type="date" className="form-control" placeholder="admissão" id="admissionDate" name="admissionDate" />
+                        <label htmlFor="admissionDate" className="form-label">Data de Admissão</label>
+                    </div>
+
                 </div>
-                <div className="col-12">
-                    <form onSubmit={handleCadastraFuncionario}>
-                        <div className="mb-3">
-                            <label htmlFor="name" className="form-label">Nome</label>
-                            <input type="text" className="form-control" id="name" name="name" />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="company" className="form-label">Empresa</label>
-                            <input type="text" className="form-control" id="company" name="company" />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="role" className="form-label">Cargo</label>
-                            <input type="text" className="form-control" id="role" name="role" />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="department" className="form-label">Departamento</label>
-                            <input type="text" className="form-control" id="department" name="department" />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="admissionDate" className="form-label">Data de Admissão</label>
-                            <input type="date" className="form-control" id="admissionDate" name="admissionDate" />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="shirt_size" className="form-label">Tamanho da Camisa</label>
-                            <input type="text" className="form-control" id="shirt_size" name="shirt_size" />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="pants_size" className="form-label">Tamanho da Calça</label>
-                            <input type="number" className="form-control" id="pants_size" name="pants_size" />
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="shoes_size" className="form-label">Tamanho do Sapato</label>
-                            <input type="number" className="form-control" id="shoes_size" name="shoes_size" />
-                        </div>
-                        <button type="submit" className="btn btn-primary">Cadastrar</button>
-                    </form>
+                <div className="d-flex gap-3">
+                    <div className="mb-3 form-floating col-4">
+                        <input type="text" className="form-control" placeholder="empresa" id="company" name="company" />
+                        <label htmlFor="company" className="form-label">Empresa</label>
+                    </div>
+                    <div className="mb-3 form-floating col-3">
+                        <input type="text" className="form-control" placeholder="Departamento" id="department" name="department" />
+                        <label htmlFor="department" className="form-label">Departamento</label>
+                    </div>
+                    <div className="mb-3 form-floating col-4">
+                        <input type="text" className="form-control" placeholder="Cargo" id="role" name="role" />
+                        <label htmlFor="role" className="form-label">Cargo</label>
+                    </div>
                 </div>
-            </div>
+                <div className="d-flex gap-3">
+
+                <div className="mb-3 form-floating">
+                    <input type="text" className="form-control" placeholder="camisa" id="shirt_size" name="shirt_size" />
+                    <label htmlFor="shirt_size" className="form-label">Tamanho da Camisa</label>
+                </div>
+                <div className="mb-3 form-floating">
+                    <input type="number" className="form-control" placeholder="Calça" id="pants_size" name="pants_size" />
+                    <label htmlFor="pants_size" className="form-label">Tamanho da Calça</label>
+                </div>
+                <div className="mb-3 form-floating">
+                    <input type="number" className="form-control" placeholder="Sapato" id="shoes_size" name="shoes_size" />
+                    <label htmlFor="shoes_size" className="form-label">Tamanho do Sapato</label>
+                </div>
+                </div>
+                <button type="submit" className="btn btn-primary">Cadastrar</button>
+            </form>
         </div>
     )
 

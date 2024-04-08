@@ -29,7 +29,6 @@ model Employee {
   shirt_size    String?
   pants_size    Int?
   shoes_size    Int?
-  cabinets      Cabinet[]
   withdrawals   Withdrawal[]
 }
 
@@ -55,11 +54,10 @@ model Withdrawal {
 }
 
 model Cabinet {
-  number     String    @id
+  number     Int    @id
   size       String
   sector     String
   situation  String
-  date       DateTime? @db.Date
-  employee   Employee? @relation(fields: [employeeId], references: [id])
-  employeeId Int?
+  date       DateTime?
+  name       String?
 }

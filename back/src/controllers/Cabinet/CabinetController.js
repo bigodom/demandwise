@@ -1,23 +1,31 @@
 import prisma from '../../database/client.js'
 
 async function createCabinet(req, res) {
-    const { number, size, sector, situation, date, employeeId } = req.body;
+    const { number, size, sector, situation, date, name } = req.body;
 
     try {
+        let newData = {
+            number: parseInt(number),
+            size,
+            sector,
+            situation,
+            name
+        };
+
+        // Verificar se a data está presente
+        if (date) {
+            newData.date = date; // Incluir a data apenas se estiver presente
+        }
+
         const newCabinet = await prisma.cabinet.create({
-            data: {
-                number,
-                size,
-                sector,
-                situation,
-                date,
-                employeeId
-            }
+            data: newData
         });
 
+        console.log("Novo Armario Criado", newCabinet);
         res.json(newCabinet);
     }
     catch (error) {
+        console.error("Erro ao criar novo armario", error);
         res.json({ error: error.message });
     }
 }
@@ -52,7 +60,7 @@ async function getCabinets(req, res) {
 
 async function updateCabinet(req, res) {
     const { number } = req.params;
-    const { size, sector, situation, date, employeeId } = req.body;
+    const { size, sector, situation, date, name } = req.body;
 
     try {
         const cabinet = await prisma.cabinet.update({
@@ -64,7 +72,7 @@ async function updateCabinet(req, res) {
                 sector,
                 situation,
                 date,
-                employeeId
+                name
             }
         });
 

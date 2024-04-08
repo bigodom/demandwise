@@ -7,12 +7,12 @@ async function createEmployee(req, res) {
         const newEmployee = await prisma.employee.create({
             data: {
                 id,
-                name,
-                company,
-                role,
-                department,
+                name: name.toUpperCase(),
+                company: company.toUpperCase(),
+                role: role.toUpperCase(),
+                department: department.toUpperCase(),
                 admissionDate,
-                shirt_size,
+                shirt_size : shirt_size.toUpperCase(),
                 pants_size,
                 shoes_size
             }
@@ -67,12 +67,12 @@ async function updateEmployee(req, res) {
                 id: parseInt(id)
             },
             data: {
-                name,
-                company,
-                role,
-                department,
+                name: name.toUpperCase(),
+                company: company.toUpperCase(),
+                role: role.toUpperCase(),
+                department: department.toUpperCase(),
                 admissionDate,
-                shirt_size,
+                shirt_size: shirt_size.toUpperCase(),
                 pants_size,
                 shoes_size
             }

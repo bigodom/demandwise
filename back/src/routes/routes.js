@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { createCabinet, getCabinets, deleteCabinet, getCabinet, updateCabinet } from '../controllers/Cabinet/CabinetController.js';
-import { createUser, deleteUser, getUser, getUsers, signin, updateUser } from '../controllers/User/UserController.js';
-import { createItem, deleteItem, getItem, getItems, updateItem } from '../controllers/Item/ItemController.js';
+import { createUser, deleteUser, getUser, getUsers, login, updateUser } from '../controllers/User/UserController.js';
+import { createItem, deleteItem, getItem, getItems, getItemsByName, updateItem } from '../controllers/Item/ItemController.js';
 import { createEmployee, deleteEmployee, getEmployee, getEmployees, updateEmployee } from '../controllers/Employee/EmployeeController.js';
 import { getEmployeeCountByCompany, getEmployeeCountByDepartment } from '../controllers/Employee/CountEmployess.js';
 import { getEmployeesStartingToday } from '../controllers/Employee/NewEmployess.js';
-import { getItensOut, giveItem } from '../controllers/Item/ItensOut.js';
+import { getItensOut, getWithdrawals, getWithdrawalsOut, giveItem, returnItem, returnItemAndAddQuantity } from '../controllers/Item/ItensOut.js';
 
 
 
@@ -14,7 +14,7 @@ const routes = Router();
 routes.post('/cabinet', createCabinet);
 routes.get('/getcabinets', getCabinets);
 routes.get('/cabinet/:number', getCabinet);
-routes.put('/cabinet/:id', updateCabinet);
+routes.put('/cabinet/:number', updateCabinet);
 routes.delete('/cabinet/:id', deleteCabinet);
 
 routes.post('/item', createItem)
@@ -24,6 +24,7 @@ routes.put('/item/:id', updateItem);
 routes.delete('/item/:id', deleteItem);
 routes.get('/getitems/:type', getItems);
 routes.get('/getitems/:type/:sector', getItems);
+routes.get('/getitemsbyname/:name', getItemsByName);
 
 routes.post('/employee', createEmployee);
 routes.get('/getemployees', getEmployees);
@@ -39,9 +40,13 @@ routes.get('/user/:id', getUser);
 routes.put('/user/:id', updateUser);
 routes.delete('/user/:id', deleteUser);
 routes.get('/getusers', getUsers);
-routes.post('/signin', signin);
+routes.post('/login', login);
 
 routes.post('/giveitem', giveItem);
+routes.get('/getwithdrawals', getWithdrawals);
 routes.get('/getitemsout/:id', getItensOut);
+routes.delete('/returnitemandaddquantity/:id', returnItemAndAddQuantity);
+routes.delete('/returnitem/:id', returnItem);
+routes.get('/getwithdrawalsout', getWithdrawalsOut);
 
 export default routes;

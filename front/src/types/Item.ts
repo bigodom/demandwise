@@ -1,8 +1,8 @@
 export type Item = {
-    id: number;
+    id?: number;
     name: string;
     quantity: number;
-    ean: number;
+    ean: string;
     type: string;
     sector: string;
     size: string;
