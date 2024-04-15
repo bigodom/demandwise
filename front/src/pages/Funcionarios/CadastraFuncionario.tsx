@@ -49,7 +49,7 @@ const CadastraFuncionario: React.FC = () => {
                         <input type="text" className="form-control" placeholder="nome" id="name" name="name" />
                         <label htmlFor="name" className="form-label">Nome</label>
                     </div>
-                    <div className="mb-3 form-floating col-auto">
+                    <div className="mb-3 form-floating col-3">
                         <input type="date" className="form-control" placeholder="admissão" id="admissionDate" name="admissionDate" />
                         <label htmlFor="admissionDate" className="form-label">Data de Admissão</label>
                     </div>
@@ -84,7 +84,9 @@ const CadastraFuncionario: React.FC = () => {
                     <label htmlFor="shoes_size" className="form-label">Tamanho do Sapato</label>
                 </div>
                 </div>
-                <button type="submit" className="btn btn-primary">Cadastrar</button>
+                <div className="text-center">
+                <button type="submit" className="btn btn-success col-2">Cadastrar</button>
+                </div>
             </form>
         </div>
     )

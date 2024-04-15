@@ -115,10 +115,30 @@ const SaidaItens = () => {
 		}
 	}
 
+	const handleDownloadFicha = async () => {
+		try {
+				const response = await api.get(`/downloadnewemployee/${id}`, {
+						responseType: 'blob'
+				});
+
+				const url = window.URL.createObjectURL(new Blob([response.data]));
+				const link = document.createElement('a');
+				link.href = url;
+				link.setAttribute('download', 'funcionario.xlsx');
+				document.body.appendChild(link);
+				link.click();
+		} catch (error) {
+				console.error('Erro ao baixar a planilha:', error);
+		}
+	};
+
 	return (
 		<div className="container">
 			<h1 className="m-3 text-center">Funcionario: {funcionario?.name}</h1>
-			<div className="border border rounded d-flex flex-column p-3">
+			<div className="text-center mb-4">
+			<button className="btn btn-primary" onClick={handleDownloadFicha}>Baixar Ficha</button>
+			</div>
+			<div className="border border rounded d-flex flex-column p-3 align-items-center gap-3">
 				<h3>Cadastro de saída</h3>
 				<form onSubmit={handleCadastraSaida} className="d-flex gap-5">
 					<div className="form-floating">

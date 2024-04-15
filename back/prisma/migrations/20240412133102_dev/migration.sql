@@ -51,7 +51,7 @@ CREATE TABLE "Withdrawal" (
 
 -- CreateTable
 CREATE TABLE "Cabinet" (
-    "number" TEXT NOT NULL,
+    "number" INTEGER NOT NULL,
     "size" TEXT NOT NULL,
     "sector" TEXT NOT NULL,
     "situation" TEXT NOT NULL,

@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'fs';
 import { parse, format } from 'date-fns';
 
 // Função para ler os dados do arquivo CSV
+// Função para ler os dados do arquivo CSV
 function readCSV(filename) {
     return new Promise((resolve, reject) => {
         readFile(filename, 'utf8', (err, data) => {
@@ -9,6 +10,8 @@ function readCSV(filename) {
                 reject(err);
                 return;
             }
+            // Remover os caracteres de retorno de carro
+            data = data.replace(/\r/g, '');
             // Parse the CSV data
             const rows = data.trim().split('\n').map(row => row.split(';'));
             // Extract headers
@@ -26,20 +29,29 @@ function readCSV(filename) {
     });
 }
 
+
 // Função para converter datas para o formato ISO-8601 DateTime
 function convertToISODateTime(dateString) {
+    console.log('Data original:', dateString);
     // Verifica se é o primeiro formato: DD/MM/YYYY
     if (dateString.match(/^\d{2}\/\d{2}\/\d{4}$/)) {
-        return format(parse(dateString, 'dd/MM/yyyy', new Date()), "yyyy-MM-dd'T'HH:mm:ss.SSS") + 'Z';
+        const isoDateTime = format(parse(dateString, 'dd/MM/yyyy', new Date()), "yyyy-MM-dd'T'HH:mm:ss.SSS") + 'Z';
+        console.log('Data convertida:', isoDateTime);
+        return isoDateTime;
     }
     // Verifica se é o segundo formato: DD/MM/YYYY HH:mm:ss
     else if (dateString.match(/^\d{2}\/\d{2}\/\d{4}\s\d{2}:\d{2}$/)) {
-        return format(parse(dateString, 'dd/MM/yyyy HH:mm', new Date()), "yyyy-MM-dd'T'HH:mm:ss.SSS") + 'Z';
+        const isoDateTime = format(parse(dateString, 'dd/MM/yyyy HH:mm', new Date()), "yyyy-MM-dd'T'HH:mm:ss.SSS") + 'Z';
+        console.log('Data convertida:', isoDateTime);
+        return isoDateTime;
     }
     else if (dateString.match(/^\d{2}\/\d{2}\/\d{4}\s\d{2}:\d{2}:\d{2}$/)) {
-        return format(parse(dateString, 'dd/MM/yyyy HH:mm:ss', new Date()), "yyyy-MM-dd'T'HH:mm:ss.SSS") + 'Z';
+        const isoDateTime = format(parse(dateString, 'dd/MM/yyyy HH:mm:ss', new Date()), "yyyy-MM-dd'T'HH:mm:ss.SSS") + 'Z';
+        console.log('Data convertida:', isoDateTime);
+        return isoDateTime;
     }
-    else if (dateString.match('')) {
+    else if (dateString === '') {
+        console.log('Data vazia, não é possível converter.');
         return;
     }
     // Formato inválido
@@ -63,10 +75,11 @@ function writeCSV(filename, headers, data) {
 
 // Função principal
 async function main() {
-    const inputFilename = 'dados_armarios.csv';
+    const inputFilename = 'cabinets.csv';
     const outputFilename = 'datas_convertidas.csv';
     try {
         const { headers, objects } = await readCSV(inputFilename);
+        console.log('Dados lidos do arquivo CSV:', objects);
         const convertedData = objects.map(row => {
             if (row.hasOwnProperty('date')) {
                 // Converte a data para o formato ISO-8601 DateTime
@@ -76,6 +89,7 @@ async function main() {
                 return row;
             }
         });
+        console.log('Dados convertidos:', convertedData);
         writeCSV(outputFilename, headers, convertedData);
     } catch (error) {
         console.error(`Erro ao ler o arquivo CSV: ${error}`);

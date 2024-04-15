@@ -15,7 +15,7 @@ const Navbar = () => {
     const logout = useAuth().logout;
 
     return (
-        <nav className='d-flex justify-content-center'>
+        <nav className='d-flex justify-content-center navbar2'>
             <div className={`navbar-mobile-button ${isMobileMenuOpen ? 'open' : ''}`} onClick={toggleMobileMenu}>
                 <span></span>
                 <span></span>
@@ -31,9 +31,12 @@ const Navbar = () => {
                 <li><Link to="/funcionarios/new" onClick={toggleMobileMenu}>Novos Funcionarios</Link></li>
                 <li><Link to="/estoque" onClick={toggleMobileMenu}>Estoque</Link></li>
             </ul>
-            <button>
-                <Link to="/login" className='btn' onClick={logout}>Sair</Link>
-            </button>
+            <div className="user-actions">
+                <span>Olá, {useAuth().user?.name}</span>
+                <button className='btn btn-danger'>
+                    <Link to="/login" className='btn' onClick={logout}>Sair</Link>
+                </button>
+            </div>
         </nav>
     );
 };

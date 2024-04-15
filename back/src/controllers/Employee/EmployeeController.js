@@ -1,4 +1,6 @@
 import prisma from '../../database/client.js';
+import exceljs from 'exceljs';
+import fs from 'fs';
 
 async function createEmployee(req, res) {
     const { id, name, company, role, department, admissionDate, shirt_size, pants_size, shoes_size} = req.body;
@@ -12,7 +14,7 @@ async function createEmployee(req, res) {
                 role: role.toUpperCase(),
                 department: department.toUpperCase(),
                 admissionDate,
-                shirt_size : shirt_size.toUpperCase(),
+                shirt_size,
                 pants_size,
                 shoes_size
             }
@@ -102,10 +104,58 @@ async function deleteEmployee(req, res) {
     }
 }
 
+async function downloadNewEmployee(req, res) {
+    const { id } = req.params;
+
+    try {
+        // Obtenha os dados do funcionário com o ID fornecido
+        const funcionario = await prisma.employee.findUnique({
+            where: {
+                id: parseInt(id)
+            }
+        });
+
+        // Crie uma nova instância do Excel Workbook
+        const workbook = new exceljs.Workbook();
+        
+        // liste os arquivos no diretório
+        const files = fs.readdirSync('../');
+        console.log(files);
+        // Carregue o modelo.xlsx
+        await workbook.xlsx.readFile('../modelo.xlsx');
+
+        // Obtenha a planilha ativa
+        const worksheet = workbook.getWorksheet(1);
+
+        // Preencha as células com os dados do funcionário
+        worksheet.getCell('E9').value = funcionario.name;
+        worksheet.getCell('E10').value = funcionario.role;
+        worksheet.getCell('E11').value = funcionario.department;
+        worksheet.getCell('E12').value = funcionario.admissionDate;
+        worksheet.getCell('E14').value = funcionario.admissionDate;
+
+        // Salve o arquivo em um buffer
+        const buffer = await workbook.xlsx.writeBuffer();
+
+        // Defina os headers da resposta para download do arquivo
+        res.set({
+            'Content-Disposition': 'attachment; filename="funcionario.xlsx"',
+            'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+
+        // Envie o buffer como resposta
+        res.send(Buffer.from(buffer));
+    } catch (error) {
+        console.error('Erro ao criar a planilha:', error);
+        res.status(500).send('Erro ao criar a planilha');
+    }
+}
+
 export { 
     createEmployee,
     getEmployee,
     getEmployees,
     updateEmployee,
-    deleteEmployee
+    deleteEmployee,
+    downloadNewEmployee
 };

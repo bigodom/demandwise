@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { createCabinet, getCabinets, deleteCabinet, getCabinet, updateCabinet } from '../controllers/Cabinet/CabinetController.js';
 import { createUser, deleteUser, getUser, getUsers, login, updateUser } from '../controllers/User/UserController.js';
 import { createItem, deleteItem, getItem, getItems, getItemsByName, updateItem } from '../controllers/Item/ItemController.js';
-import { createEmployee, deleteEmployee, getEmployee, getEmployees, updateEmployee } from '../controllers/Employee/EmployeeController.js';
+import { createEmployee, deleteEmployee, downloadNewEmployee, getEmployee, getEmployees, updateEmployee } from '../controllers/Employee/EmployeeController.js';
 import { getEmployeeCountByCompany, getEmployeeCountByDepartment } from '../controllers/Employee/CountEmployess.js';
 import { getEmployeesStartingToday } from '../controllers/Employee/NewEmployess.js';
 import { getItensOut, getWithdrawals, getWithdrawalsOut, giveItem, returnItem, returnItemAndAddQuantity } from '../controllers/Item/ItensOut.js';
@@ -34,6 +34,7 @@ routes.delete('/employee/:id', deleteEmployee);
 routes.get('/countdepartment/:department', getEmployeeCountByDepartment);
 routes.get('/countcompany/:company', getEmployeeCountByCompany);
 routes.get('/getemployees/new', getEmployeesStartingToday);
+routes.get('/downloadnewemployee/:id', downloadNewEmployee);
 
 routes.post('/user', createUser);
 routes.get('/user/:id', getUser);

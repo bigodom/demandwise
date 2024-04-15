@@ -7,11 +7,11 @@ async function createItem(req, res) {
         const newItem = await prisma.item.create({
             data: {
                 id,
-                name,
+                name: name.toUpperCase(),
                 quantity,
                 ean,
-                type,
-                sector,
+                type: type.toUpperCase(),
+                sector: sector.toUpperCase(),
                 size
             }
         });
