@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../Auth/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const LoginPage: React.FC = () => {
-  const { login } = useAuth();
+  const { login, authenticated } = useAuth();
   const [loginInput, setLoginInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +30,12 @@ const LoginPage: React.FC = () => {
       }
     }
   };
+  useEffect(() => {
+    // Verifique se o usuário já está logado
+    if (authenticated) {
+      navigate('/funcionarios');  // Redirecione para /funcionarios se o usuário estiver logado
+    }
+  }, [authenticated, navigate]);
 
   return (
     <div className="container mt-5">

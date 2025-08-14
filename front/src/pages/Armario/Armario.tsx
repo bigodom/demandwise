@@ -64,14 +64,11 @@ const Armario = () => {
 	const sortedArmarios = [...armarios].sort((a: Cabinet, b: Cabinet) => {
 		const situationA = (a.situation && a.situation.toLowerCase()) ?? '';
 		const situationB = (b.situation && b.situation.toLowerCase()) ?? '';
-
-		const validateSortOrder = sortOrder === 'asc' ? 'asc' : 'desc';
-
-		if (validateSortOrder === 'asc') {
-			return situationA.localeCompare(situationB);
-		} else {
-			return situationB.localeCompare(situationA);
+		const situationCompare = situationA.localeCompare(situationB);
+		if (situationCompare !== 0) {
+			return situationCompare;
 		}
+		return a.number - b.number;
 	});
 
 	const handleExportCSV = () => {
@@ -114,10 +111,10 @@ const Armario = () => {
 						<thead>
 							<tr>
 								<th style={{ width: '5%' }}>Número</th>
-								<th style={{ width: '15%', textAlign: 'center' }}>Tamanho - Setor</th>
+								<th style={{ width: '15%', textAlign: 'center' }}>Setor - Tamanho</th>
 								<th style={{ width: '15%' }}>Situação</th>
 								<th style={{ width: '45%' }}>Nome</th>
-								<th style={{ width: '' }} >Data</th>
+								<th style={{ width: '12%' }} >Data</th>
 								<th>...</th>
 							</tr>
 						</thead>

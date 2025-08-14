@@ -8,10 +8,12 @@ import CadastraFuncionario from "./pages/Funcionarios/CadastraFuncionario";
 import AtualizaFuncionario from "./pages/Funcionarios/AtualizaFuncionario";
 import Estoque from "./pages/Item/Estoque";
 import SaidaItens from "./pages/Item/SaidaItens";
+import TodasSaidas from "./pages/Item/TodasSaidas";
 import AtualizaItem from "./pages/Item/AtualizaItem";
 import { AuthProvider, useAuth } from "./Auth/AuthContext";
-import React from "react";
 import Register from "./pages/Login/Register";
+import AtualizaSaida from "./pages/Item/AtualizaSaida";
+import DemandPage from "./pages/Dashboard/Demanda";
 
 const AdminRoutes = () => {
   const { authenticated, user } = useAuth();
@@ -21,19 +23,11 @@ const AdminRoutes = () => {
   )
 };
 
-const RhRoutes = () => {
+const SacRoutes = () => {
   const { authenticated, user } = useAuth();
 
   return (
     authenticated && user && user.role == 'rh' ? <Outlet /> : <Navigate to="/login" />
-  )
-}
-
-const OwnerRoutes = () => {
-  const { authenticated, user } = useAuth();
-
-  return (
-    authenticated && user && user.role == '' ? <Outlet /> : <Navigate to="/login" />
   )
 }
 
@@ -44,8 +38,8 @@ const AppRoutes = () => {
         <Routes>
           <Route path="/" element={<Navigate to="/login" />} />
           <Route path="/login" element={<><Login /></>} />
+          <Route path="/registro" element={<><Navbar /><Register/></>} />
           <Route element={<AdminRoutes />}>
-            <Route path="/registro" element={<><Navbar /><Register/></>} />
             <Route path="/dashboard" element={<><Navbar /><Dashboard /></>} />
             <Route path="/armario" element={<><Navbar /><Armario /></>} />
             <Route path="/funcionarios" element={<><Navbar /><Funcionario /></>} />
@@ -54,8 +48,11 @@ const AppRoutes = () => {
             <Route path="/atualizarfuncionario/:id" element={<><Navbar /><AtualizaFuncionario /></>} />
             <Route path="/novosfuncionarios" element={<><Navbar /><Funcionario /></>} />
             <Route path="/estoque" element={<><Navbar /><Estoque /></>} />
+            <Route path="/saidas" element={<><Navbar /><TodasSaidas /></>} />
             <Route path="/saida/:id" element={<><Navbar /><SaidaItens /></>} />
             <Route path="/item/:id" element={<><Navbar /><AtualizaItem /></>} />
+            <Route path="/atualizarsaida/:id" element={<><Navbar /><AtualizaSaida /></>} />
+            <Route path="/demanda" element={<><Navbar /><DemandPage /></>} />
           </Route>
         </Routes>
       </BrowserRouter>

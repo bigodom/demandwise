@@ -168,13 +168,13 @@ const Estoque: React.FC = () => {
                         <table className="table table-striped table-bordered table-hover m-0">
                             <thead>
                                 <tr>
-                                    <th scope="col">Nome</th>
-                                    <th scope="col">Quantidade</th>
-                                    <th scope="col">Tipo</th>
-                                    <th scope="col">Setor</th>
-                                    <th scope="col">Tamanho</th>
-                                    <th scope="col">EAN</th>
-                                    <th scope="col">Ações</th>
+                                    <th className="col">Nome</th>
+                                    <th className="col">EAN</th>
+                                    <th className="col">Setor</th>
+                                    <th className="col">Tipo</th>
+                                    <th className="col" style={{ width: "95px"}}>Tamanho</th>
+                                    <th className="col">Quantidade</th>
+                                    <th className="col" style={{ width: "175px"}}>Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -185,11 +185,11 @@ const Estoque: React.FC = () => {
                                     .map((item: Item) => (
                                         <tr key={item.id} className="align-middle">
                                             <td>{item.name}</td>
-                                            <td>{item.quantity}</td>
-                                            <td>{item.type}</td>
-                                            <td>{item.sector}</td>
-                                            <td>{item.size}</td>
                                             <td>{item.ean}</td>
+                                            <td>{item.sector}</td>
+                                            <td>{item.type}</td>
+                                            <td className="text-center">{item.size}</td>
+                                            <td className="text-center">{item.quantity}</td>
                                             <td>
                                                 <button className="btn btn-primary me-3" onClick={() => navigate(`/item/${item.id}`)}>Editar</button>
                                                 <button className="btn btn-danger" onClick={() => handleDeleteItem(item.id ?? 0)}>Excluir</button>

@@ -54,10 +54,27 @@ model Withdrawal {
 }
 
 model Cabinet {
-  number     Int    @id
-  size       String
-  sector     String
-  situation  String
-  date       DateTime?
-  name       String?
+  number    Int       @id
+  size      String
+  sector    String
+  situation String
+  date      DateTime?
+  name      String?
+}
+
+model AllWithdrawal {
+  id                 Int      @id @default(autoincrement())
+  withdrawalDate     DateTime
+  itemId             Int
+  itemName           String
+  itemType           String
+  itemSector         String
+  itemSize           String?
+  itemEan            String?
+  quantity           Int
+  employeeName       String
+  employeeId         Int
+  employeeRole       String
+  employeeCompany    String
+  employeeDepartment String
 }

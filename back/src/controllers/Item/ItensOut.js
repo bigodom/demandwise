@@ -149,7 +149,7 @@ async function getWithdrawalsOut(req, res) {
                 }
             }
         });
-    
+
         res.json(withdrawals);
     }
     catch (error) {
@@ -157,11 +157,142 @@ async function getWithdrawalsOut(req, res) {
     }
 }
 
-export { 
+async function getWithdrawalsOutPlus(req, res) {
+    try {
+        const withdrawals = await prisma.withdrawal.findMany({
+            include: {
+                item: {
+                    select: {
+                        name: true,
+                        sector: true,
+                        type: true
+                    }
+                },
+                employee: {
+                    select: {
+                        name: true,
+                        department: true
+                    }
+                }
+            }
+        });
+
+        res.json(withdrawals);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+async function updateWithdrawal(req, res) {
+    const { id } = req.params;
+    const { quantity, withdrawalDate } = req.body;
+
+    try {
+        const withdrawal = await prisma.withdrawal.update({
+            where: {
+                id: parseInt(id)
+            },
+            data: {
+                quantity,
+                withdrawalDate
+            }
+        });
+
+        res.json(withdrawal);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+async function getItemOut(req, res) {
+    const { id } = req.params;
+
+    try {
+        const itemOut = await prisma.withdrawal.findUnique({
+            where: {
+                id: parseInt(id)
+            },
+            include: {
+                item: {
+                    select: {
+                        name: true
+                    }
+                }
+            }
+        });
+
+        res.json(itemOut);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+async function getAllWithdrawals(req, res) {
+    try {
+        const allWithdrawal = await prisma.allWithdrawal.findMany({})
+
+        res.json(allWithdrawal);
+    }
+    catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+async function createWithdrawal(req, res) {
+    const {
+        withdrawalDate,
+        itemId,
+        itemName,
+        itemType,
+        itemSector,
+        itemSize,
+        itemEan,
+        quantity,
+        employeeName,
+        employeeId,
+        employeeRole,
+        employeeCompany,
+        employeeDepartment,
+      } = req.body;
+
+    try {
+        const newWithdrawal = await prisma.allWithdrawal.create({
+            data: {
+                withdrawalDate: withdrawalDate,
+                itemId: Number(itemId),
+                itemName,
+                itemType,
+                itemSector,
+                itemSize: itemSize || null,
+                itemEan: itemEan || null,
+                quantity: Number(quantity),
+                employeeName,
+                employeeId: Number(employeeId),
+                employeeRole,
+                employeeCompany,
+                employeeDepartment,
+            },
+        });
+
+        return res.status(201).json(newWithdrawal);
+    } catch (error) {
+        res.json({ error: error.message });
+    }
+}
+
+export {
     getItensOut,
     giveItem,
     returnItem,
     returnItemAndAddQuantity,
     getWithdrawals,
-    getWithdrawalsOut
+    getWithdrawalsOut,
+    updateWithdrawal,
+    getItemOut,
+    getWithdrawalsOutPlus,
+    getAllWithdrawals,
+    createWithdrawal
 };

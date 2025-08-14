@@ -5,11 +5,17 @@ import { createItem, deleteItem, getItem, getItems, getItemsByName, updateItem }
 import { createEmployee, deleteEmployee, downloadNewEmployee, getEmployee, getEmployees, updateEmployee } from '../controllers/Employee/EmployeeController.js';
 import { getEmployeeCountByCompany, getEmployeeCountByDepartment } from '../controllers/Employee/CountEmployess.js';
 import { getEmployeesStartingToday } from '../controllers/Employee/NewEmployess.js';
-import { getItensOut, getWithdrawals, getWithdrawalsOut, giveItem, returnItem, returnItemAndAddQuantity } from '../controllers/Item/ItensOut.js';
+import { createWithdrawal, getAllWithdrawals, getItemOut, getItensOut, getWithdrawals, getWithdrawalsOut, getWithdrawalsOutPlus, giveItem, returnItem, returnItemAndAddQuantity, updateWithdrawal } from '../controllers/Item/ItensOut.js';
 
 
 
 const routes = Router();
+
+async function status(req, res) {
+    res.send('API is running');
+}
+
+routes.get('/', status);
 
 routes.post('/cabinet', createCabinet);
 routes.get('/getcabinets', getCabinets);
@@ -49,5 +55,10 @@ routes.get('/getitemsout/:id', getItensOut);
 routes.delete('/returnitemandaddquantity/:id', returnItemAndAddQuantity);
 routes.delete('/returnitem/:id', returnItem);
 routes.get('/getwithdrawalsout', getWithdrawalsOut);
+routes.put('/updatewithdrawal/:id', updateWithdrawal);
+routes.get('/getitemout/:id', getItemOut);
+routes.get('/getwithdrawalsoutplus', getWithdrawalsOutPlus)
+routes.get('/getallwithdrawals', getAllWithdrawals);
+routes.post('/newwithdrawal', createWithdrawal)
 
 export default routes;

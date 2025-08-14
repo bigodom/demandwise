@@ -3,7 +3,7 @@ import exceljs from 'exceljs';
 import fs from 'fs';
 
 async function createEmployee(req, res) {
-    const { id, name, company, role, department, admissionDate, shirt_size, pants_size, shoes_size} = req.body;
+    const { id, name, company, role, department, admissionDate, shirt_size, pants_size, shoes_size } = req.body;
 
     try {
         const newEmployee = await prisma.employee.create({
@@ -106,6 +106,7 @@ async function deleteEmployee(req, res) {
 
 async function downloadNewEmployee(req, res) {
     const { id } = req.params;
+    const username = req.headers['username'];
 
     try {
         // Obtenha os dados do funcionário com o ID fornecido
@@ -117,7 +118,7 @@ async function downloadNewEmployee(req, res) {
 
         // Crie uma nova instância do Excel Workbook
         const workbook = new exceljs.Workbook();
-        
+
         // liste os arquivos no diretório
         const files = fs.readdirSync('../');
         console.log(files);
@@ -127,6 +128,16 @@ async function downloadNewEmployee(req, res) {
         // Obtenha a planilha ativa
         const worksheet = workbook.getWorksheet(1);
 
+        if (funcionario.company == 'HIPER' || funcionario.company == 'HIPERLANCHES' || funcionario.company == 'HIPERLANCHES MATRIZ' || funcionario.company == 'HIPER LANCHES MATRIZ') {
+            worksheet.getCell('D5').value = 'AVENIDA GENTIL BICALHO, 340 - CARNEIRINHOS, JOAO MONLEVADE - MG';
+            worksheet.getCell('F4').value = 'CNPJ: 18.107.045/0002-06';
+        } if (funcionario.company == 'SUPER FILIAL' || funcionario.company == 'HIPERLANCHES FILIAL' || funcionario.company == 'HIPER LANCHES FILIAL') {
+            worksheet.getCell('D5').value = 'AVENIDA WILSON ALVARENGA, 700 - CARNEIRINHOS, JOAO MONLEVADE - MG';
+            worksheet.getCell('F4').value = 'CNPJ: 18.107.045/0003-97';
+        } if (funcionario.company == 'SUPER MATRIZ'){
+            worksheet.getCell('D5').value = 'AVENIDA GETÚLIO VARGAS, 4164 - CARNEIRINHOS, JOAO MONLEVADE - MG';
+            worksheet.getCell('F4').value = 'CNPJ: 18.107.045/0001-25';
+        }
         // Preencha as células com os dados do funcionário
         worksheet.getCell('E9').value = funcionario.name;
         worksheet.getCell('E10').value = funcionario.role;
@@ -134,6 +145,7 @@ async function downloadNewEmployee(req, res) {
         worksheet.getCell('E12').value = funcionario.admissionDate;
         worksheet.getCell('E14').value = funcionario.admissionDate;
 
+        worksheet.getCell('E17').value = username.toUpperCase();
         // Salve o arquivo em um buffer
         const buffer = await workbook.xlsx.writeBuffer();
 
@@ -151,7 +163,7 @@ async function downloadNewEmployee(req, res) {
     }
 }
 
-export { 
+export {
     createEmployee,
     getEmployee,
     getEmployees,

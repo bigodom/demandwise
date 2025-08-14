@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { Employee } from "../../types/Employee";
 import api from "../../services/useApi";
-import { format } from 'date-fns';
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Papa from 'papaparse';
-import { Withdrawal } from "../../types/Withdrawal";
+import { WithdrawalPlus } from "../../types/Withdrawal";
+import { formatDate } from "../../utils/dateFunctions";
+
 
 const Funcionario: React.FC = () => {
 	const { tipo } = useParams<{ tipo: string }>();
 	const [funcionarios, setFuncionarios] = useState<Employee[]>([]);
 	const [filtro, setFiltro] = useState('');
 	const navigate = useNavigate();
-	const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
+	const [withdrawals, setWithdrawals] = useState<WithdrawalPlus[]>([]);
 
 	useEffect(() => {
 		fetchFuncionarios();
@@ -58,7 +59,7 @@ const Funcionario: React.FC = () => {
 			EMPRESA: company,
 			DEPARTAMENTO: department,
 			CARGO: role,
-			ADMISSAO: format(new Date(admissionDate), 'dd-MM-yyyy'),
+			ADMISSAO: formatDate(admissionDate),
 			CAMISA: shirt_size,
 			CALÇA: pants_size,
 			CALÇADO: shoes_size,
@@ -84,7 +85,7 @@ const Funcionario: React.FC = () => {
 
 	const fetchWithdrawals = async () => {
 		try {
-			const res = await api.get('/getwithdrawalsout');
+			const res = await api.get('/getwithdrawalsoutplus');
 			setWithdrawals(res.data);
 		} catch (error) {
 			console.log(error);
@@ -93,14 +94,17 @@ const Funcionario: React.FC = () => {
 
 	const handleExportwithdrawals = () => {
 		const csvData = withdrawals.map(({ withdrawalDate, quantity, item, employee }) => ({
-			DATA: withdrawalDate,
-			QUANTIDADE: quantity,
 			ITEM: item.name,
+			TIPO: item.type,
+			SETOR: item.sector,
+			QUANTIDADE: quantity,
 			FUNCIONARIO: employee.name,
+			DEPARTAMENTO: employee.department,
+			DATA: formatDate(withdrawalDate),
 		}));
 
 		const csv = Papa.unparse(csvData, {
-			columns: ['DATA', 'QUANTIDADE', 'ITEM', 'FUNCIONARIO'],
+			columns: ['ITEM', 'QUANTIDADE', 'TIPO', 'SETOR', 'FUNCIONARIO', 'DATA', 'DEPARTAMENTO'],
 			delimiter: ';',
 		});
 
@@ -153,9 +157,13 @@ const Funcionario: React.FC = () => {
 									<th scope="col">Departamento</th>
 									<th scope="col">Cargo</th>
 									<th scope="col">Admissão</th>
-									<th scope="col">Camisa</th>
-									<th scope="col">Calça</th>
-									<th scope="col">Calçado</th>
+									{tipo && (
+										<>
+											<th scope="col">Camisa</th>
+											<th scope="col">Calça</th>
+											<th scope="col">Calçado</th>
+										</>
+									)}
 									{!tipo && (
 										<>
 											<th scope="col">...</th>
@@ -171,10 +179,14 @@ const Funcionario: React.FC = () => {
 										<td>{funcionario.company}</td>
 										<td>{funcionario.department}</td>
 										<td>{funcionario.role}</td>
-										<td>{format(funcionario.admissionDate, 'dd-MM-yyyy')}</td>
-										<td>{funcionario.shirt_size}</td>
-										<td>{funcionario.pants_size}</td>
-										<td>{funcionario.shoes_size}</td>
+										<td style={{ width: "100px"}}>{formatDate(funcionario.admissionDate)}</td>
+										{tipo && (
+											<>
+												<td>{funcionario.shirt_size}</td>
+												<td>{funcionario.pants_size}</td>
+												<td>{funcionario.shoes_size}</td>
+											</>
+										)}
 										{!tipo && (
 											<>
 												<td><button className="btn btn-danger" onClick={() => handleDeleteEmployee(funcionario.id ?? 0)}>Excluir</button></td>

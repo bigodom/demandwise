@@ -30,6 +30,9 @@ const Navbar = () => {
                 <li><Link to="/cadastrarfuncionario" onClick={toggleMobileMenu}>Cadastrar Funcionario</Link></li>
                 <li><Link to="/funcionarios/new" onClick={toggleMobileMenu}>Novos Funcionarios</Link></li>
                 <li><Link to="/estoque" onClick={toggleMobileMenu}>Estoque</Link></li>
+                <li><Link to="/dashboard" onClick={toggleMobileMenu}>Dashboard</Link></li>
+                <li><Link to="/saidas" onClick={toggleMobileMenu}>Saidas</Link></li>
+                <li><Link to="/demanda" onClick={toggleMobileMenu}>Demanda</Link></li>
             </ul>
             <div className="user-actions">
                 <span>Olá, {useAuth().user?.name}</span>

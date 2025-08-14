@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env
 src/services/useApi.tsx
+
+*.csv
+*.xlsx

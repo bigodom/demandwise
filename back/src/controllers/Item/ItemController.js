@@ -8,7 +8,7 @@ async function createItem(req, res) {
             data: {
                 id,
                 name: name.toUpperCase(),
-                quantity,
+                quantity: parseInt(quantity),
                 ean,
                 type: type.toUpperCase(),
                 sector: sector.toUpperCase(),

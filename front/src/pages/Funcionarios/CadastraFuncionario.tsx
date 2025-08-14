@@ -12,7 +12,7 @@ const CadastraFuncionario: React.FC = () => {
 
         const admissionDate = formData.get('admissionDate') as string;
         let adjustedAdmissionDate = admissionDate ? new Date(admissionDate) : new Date(); // Se não houver data, use a data atual
-        adjustedAdmissionDate.setHours(adjustedAdmissionDate.getHours() + 4); // Adiciona uma hora à data
+        adjustedAdmissionDate.setHours(adjustedAdmissionDate.getHours()); // Adiciona uma hora à data
 
         const adjustedAdmissionDateISO = adjustedAdmissionDate.toISOString(); // Formata a data para ISO8601     
 
@@ -22,7 +22,7 @@ const CadastraFuncionario: React.FC = () => {
             role: formData.get('role') as string,
             department: formData.get('department') as string,
             admissionDate: adjustedAdmissionDateISO,
-            shirt_size: formData.get('shirt_size') as string,
+            shirt_size: (formData.get('shirt_size') as string).toUpperCase(),
             pants_size: parseInt(formData.get('pants_size') as string),
             shoes_size: parseInt(formData.get('shoes_size') as string),
         }
@@ -71,17 +71,17 @@ const CadastraFuncionario: React.FC = () => {
                 </div>
                 <div className="d-flex gap-3">
 
-                <div className="mb-3 form-floating">
+                <div className="mb-3 form-floating col-3">
                     <input type="text" className="form-control" placeholder="camisa" id="shirt_size" name="shirt_size" />
-                    <label htmlFor="shirt_size" className="form-label">Tamanho da Camisa</label>
+                    <label htmlFor="shirt_size" className="form-label">Tamanho da Camisa (opcional)</label>
                 </div>
-                <div className="mb-3 form-floating">
+                <div className="mb-3 form-floating col-3">
                     <input type="number" className="form-control" placeholder="Calça" id="pants_size" name="pants_size" />
-                    <label htmlFor="pants_size" className="form-label">Tamanho da Calça</label>
+                    <label htmlFor="pants_size" className="form-label">Tamanho da Calça (opcional)</label>
                 </div>
-                <div className="mb-3 form-floating">
+                <div className="mb-3 form-floating col-3">
                     <input type="number" className="form-control" placeholder="Sapato" id="shoes_size" name="shoes_size" />
-                    <label htmlFor="shoes_size" className="form-label">Tamanho do Sapato</label>
+                    <label htmlFor="shoes_size" className="form-label">Tamanho do Sapato (opcional)</label>
                 </div>
                 </div>
                 <div className="text-center">

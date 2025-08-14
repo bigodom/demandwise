@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Employee } from "../../types/Employee";
 import { useEffect, useState } from "react";
 import api from "../../services/useApi";
-import { format } from 'date-fns';
+import { formatDate } from "../../utils/dateFunctions";
 
 const AtualizaFuncionario: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -35,8 +35,6 @@ const AtualizaFuncionario: React.FC = () => {
     const handleAtualizaFuncionario = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        console.log(formData);
-
         try {
             await api.put(`/employee/${id}`, formData);
             navigate('/funcionarios');
@@ -47,12 +45,17 @@ const AtualizaFuncionario: React.FC = () => {
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = event.target;
-        setFormData({ ...formData, [name]: value });
+
+        if(name === 'pants_size' || name === 'shoes_size') {
+            setFormData({ ...formData, [name]: parseInt(value) });
+        } else {
+            setFormData({ ...formData, [name]: value });
+        }
     }
 
     const handleDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = event.target;
-        setFormData({ ...formData, [name]: new Date(value) });
+        setFormData({ ...formData, [name]: new Date(value).toISOString() });
     }
 
     return (
@@ -81,7 +84,14 @@ const AtualizaFuncionario: React.FC = () => {
                         </div>
                         <div className="form-group">
                             <label htmlFor="admissionDate">Data de Admissão</label>
-                            <input type="date" className="form-control" id="admissionDate" name="admissionDate" value={format(formData.admissionDate, 'yyyy-MM-dd')} onChange={handleDateChange} />
+                            <input 
+                                type="date" 
+                                className="form-control" 
+                                id="admissionDate" 
+                                name="admissionDate" 
+                                value={formData.admissionDate ? new Date(formData.admissionDate).toISOString().split('T')[0] : ''} 
+                                onChange={handleDateChange} 
+                            />
                         </div>
                         <div className="form-group">
                             <label htmlFor="shirt_size">Tamanho da Camisa</label>
