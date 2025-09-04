@@ -4,6 +4,7 @@ import { Employee } from "../../types/Employee";
 import api from "../../services/useApi";
 import { useNavigate, useParams } from "react-router-dom";
 import { Item } from "../../types/Item";
+import { getLocalDateISO } from "../../utils/dateFunctions";
 import { formatDate } from "../../utils/dateFunctions";
 
 const SaidaItens = () => {
@@ -15,13 +16,24 @@ const SaidaItens = () => {
 	const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
 	const [showModal, setShowModal] = useState(false);
 	const [loadingItems, setLoadingItems] = useState(false);
+	const [items, setItems] = useState<Item[]>([])
 
 	useEffect(() => {
 		fetchSaidas();
 		fetchFuncionario();
+		fetchItems();
 	}, []);
 
 	const navigate = useNavigate();
+
+	const fetchItems = async () => {
+		try {
+			const res = await api.get('/getitems');
+			setItems(res.data);
+		} catch (error) {
+			console.log(error);
+		}
+	}
 
 	const fetchSaidas = async () => {
 		try {
@@ -74,39 +86,38 @@ const SaidaItens = () => {
 			employeeId: parseInt(id as string),
 			itemId: selectedItemId,
 			quantity,
-		};
-
-		const dataForWithdrawal = {
-			withdrawalDate: new Date().toISOString(),
-			itemId: selectedItemId,
-			itemName: selectedItem.name,
-			itemType: selectedItem.type || 'DESCONHECIDO', // Ajuste conforme disponível
-			itemSector: selectedItem.sector || 'DESCONHECIDO', // Ajuste conforme disponível
-			itemSize: selectedItem.size || null,
-			itemEan: selectedItem.ean || null,
-			quantity,
-			employeeName: funcionario.name,
-			employeeId: parseInt(id as string),
-			employeeRole: funcionario.role || 'DESCONHECIDO', // Ajuste conforme disponível
-			employeeCompany: funcionario.company || 'DESCONHECIDO', // Ajuste conforme disponível
-			employeeDepartment: funcionario.department || 'DESCONHECIDO', // Ajuste conforme disponível
+			withdrawalDate: getLocalDateISO(),
 		};
 
 		console.log('Dados para /giveitem:', dataForGiveItem);
-		console.log('Dados para /newwithdrawal:', dataForWithdrawal);
 
 		try {
 			// Cadastrar saída em /giveitem
-			await api.post('/giveitem', dataForGiveItem);
-
-			// Cadastrar na tabela AllWithdrawal via /newwithdrawal
-			await api.post('/newwithdrawal', dataForWithdrawal);
-
-			window.alert("Saída cadastrada com sucesso!");
+			const response = await api.post('/giveitem', dataForGiveItem);
+			
+			console.log('Resposta do servidor:', response.data);
+			
+			if (response.data.success) {
+				window.alert(`Saída cadastrada com sucesso!\n\n${response.data.message}`);
+			} else {
+				window.alert(`Erro: ${response.data.error || 'Erro desconhecido'}`);
+			}
+			
 			fetchSaidas();
-		} catch (error) {
+		} catch (error: any) {
 			console.error('Erro ao cadastrar saída:', error);
-			window.alert("Erro ao cadastrar saída!");
+			
+			let errorMessage = "Erro ao cadastrar saída!";
+			
+			if (error.response?.data?.error) {
+				errorMessage = `Erro: ${error.response.data.error}`;
+			} else if (error.response?.data?.message) {
+				errorMessage = `Erro: ${error.response.data.message}`;
+			} else if (error.message) {
+				errorMessage = `Erro: ${error.message}`;
+			}
+			
+			window.alert(errorMessage);
 		}
 	};
 
@@ -114,21 +125,18 @@ const SaidaItens = () => {
 		const { value } = event.target;
 		setItemName(value.toUpperCase());
 		setLoadingItems(true);
-		try {
-			const response = await api.get(`/getitemsbyname/${value}`);
-			setFilteredItems(response.data);
-		} catch (error) {
-			console.error('Erro ao buscar itens:', error);
-		} finally {
-			setLoadingItems(false);
-		}
+		
+		if (value.length > 0) {
+            const lowercasedFilter = value.toLowerCase();
+            const filtered = items.filter(item =>
+                item.name.toLowerCase().includes(lowercasedFilter)
+            );
+            setFilteredItems(filtered);
+        } else {
+            setFilteredItems([]); // Limpa a lista se a busca estiver vazia
+        }
+		setLoadingItems(false);
 	}
-
-	const handleItemSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-		const itemName = event.target.value;
-		const selectedItem = filteredItems.find(item => item.name === itemName);
-		setSelectedItemId(selectedItem?.id ?? null);
-	};
 
 	const handleReturnItem = async (id: number) => {
 		const itemId = id;
@@ -191,127 +199,124 @@ const SaidaItens = () => {
 
 	return (
 		<>
-		{showModal && (
-			<div className="modal fade show d-block" tabIndex={-1} style={{ background: 'rgba(0,0,0,0.5)' }}>
-				<div className="modal-dialog modal-dialog-centered modal-lg">
-					<div className="modal-content shadow">
-						<div className="modal-header border-0">
-							<h5 className="modal-title">Selecione um item</h5>
-							<button type="button" className="btn-close" aria-label="Close" onClick={() => setShowModal(false)}></button>
-						</div>
-						<div className="modal-body">
-							<input
-								type="text"
-								className="form-control mb-3"
-								placeholder="Buscar item"
-								value={itemName}
-								onChange={handleInputChange}
-								autoFocus
-							/>
-							<div style={{ maxHeight: 250, overflowY: 'auto' }}>
-								{loadingItems ? (
-									<div className="d-flex justify-content-center align-items-center py-4">
-										<div className="spinner-border text-primary" role="status">
-											<span className="visually-hidden">Carregando...</span>
-										</div>
-									</div>
-								) : (
-									(() => {
-										const filtered = filteredItems.filter(item =>
-										  item.name.includes(itemName)
-										);
-										return filtered.length > 0 ? (
-										  filtered.map(item => (
-											<div
-											  key={item.id}
-											  className="list-group-item list-group-item-action"
-											  style={{ cursor: 'pointer' }}
-											  onClick={() => handleSelectItemFromModal(item)}
-											>
-											  {item.name}
+			{showModal && (
+				<div className="modal fade show d-block" tabIndex={-1} style={{ background: 'rgba(0,0,0,0.5)' }}>
+					<div className="modal-dialog modal-dialog-centered modal-lg">
+						<div className="modal-content shadow">
+							<div className="modal-header border-0">
+								<h5 className="modal-title">Selecione um item</h5>
+								<button type="button" className="btn-close" aria-label="Close" onClick={() => setShowModal(false)}></button>
+							</div>
+							<div className="modal-body">
+								<input
+									type="text"
+									className="form-control mb-3"
+									placeholder="Buscar item"
+									value={itemName}
+									onChange={handleInputChange}
+									autoFocus
+								/>
+								<div style={{ maxHeight: 250, overflowY: 'auto' }}>
+									{loadingItems ? (
+										<div className="d-flex justify-content-center align-items-center py-4">
+											<div className="spinner-border text-primary" role="status">
+												<span className="visually-hidden">Carregando...</span>
 											</div>
-										  ))
+										</div>
+									) : (
+										filteredItems.length > 0 ? (
+											filteredItems.map(item => (
+												<div
+													key={item.id}
+													className="list-group-item list-group-item-action"
+													style={{ cursor: 'pointer' }}
+													onClick={() => handleSelectItemFromModal(item)}
+												>
+													{item.name}
+												</div>
+											))
 										) : (
-										  <div className="text-muted text-center py-3">
-											Nenhum item encontrado
-										  </div>
-										);
-									  })()
-								)}
+											<div className="text-muted text-center py-3">
+												{items.length > 0 ? 'Nenhum item encontrado para esta busca' : 'Nenhum item cadastrado'}
+											</div>
+										)
+									)}
+								</div>
+							</div>
+							<div className="modal-footer border-0">
+								<button className="btn btn-secondary" onClick={() => setShowModal(false)}>Fechar</button>
 							</div>
 						</div>
-						<div className="modal-footer border-0">
-							<button className="btn btn-secondary" onClick={() => setShowModal(false)}>Fechar</button>
+					</div>
+				</div>
+			)}
+			<div className="container">
+				<h1 className="m-3 text-center">Funcionario: {funcionario?.name}</h1>
+				<div className="text-center mb-4">
+					<button className="btn btn-primary" onClick={handleDownloadFicha}>Baixar Ficha</button>
+				</div>
+				<div className="border border rounded d-flex flex-column p-3 align-items-center gap-3">
+					<h3>Cadastro de saída</h3>
+					<form onSubmit={handleCadastraSaida} className="d-flex gap-5">
+						<div className="form-floating d-flex align-items-center gap-2">
+							<input
+								type="text"
+								className="form-control"
+								id="floatingInput"
+								placeholder="Selecione o item"
+								value={itemName}
+								readOnly
+								style={{ background: '#f9f9f9', cursor: 'pointer' }}
+								onClick={() => setShowModal(true)}
+							/>
+							<button type="button" className="btn btn-outline-primary" onClick={() => setShowModal(true)}>
+								Buscar
+							</button>
+							<label htmlFor="floatingInput">Selecione o item</label>
 						</div>
-					</div>
+						<div className="form-floating">
+							<input type="number"
+								className="form-control"
+								id="floatingQuantity"
+								placeholder="Quantidade"
+								name="quantity" />
+							<label htmlFor="floatingQuantity">Digite a quantidade</label>
+						</div>
+						<button type="submit" className="btn btn-primary align-self-center">Cadastrar Saída</button>
+					</form>
 				</div>
-			</div>
-		)}
-		<div className="container">
-			<h1 className="m-3 text-center">Funcionario: {funcionario?.name}</h1>
-			<div className="text-center mb-4">
-				<button className="btn btn-primary" onClick={handleDownloadFicha}>Baixar Ficha</button>
-			</div>
-			<div className="border border rounded d-flex flex-column p-3 align-items-center gap-3">
-				<h3>Cadastro de saída</h3>
-				<form onSubmit={handleCadastraSaida} className="d-flex gap-5">
-					<div className="form-floating d-flex align-items-center gap-2">
-						<input
-							type="text"
-							className="form-control"
-							id="floatingInput"
-							placeholder="Selecione o item"
-							value={itemName}
-							readOnly
-							style={{ background: '#f9f9f9', cursor: 'pointer' }}
-							onClick={() => setShowModal(true)}
-						/>
-						<button type="button" className="btn btn-outline-primary" onClick={() => setShowModal(true)}>
-							Buscar
-						</button>
-						<label htmlFor="floatingInput">Selecione o item</label>
-					</div>
-					<div className="form-floating">
-						<input type="number"
-							className="form-control"
-							id="floatingQuantity"
-							placeholder="Quantidade"
-							name="quantity" />
-						<label htmlFor="floatingQuantity">Digite a quantidade</label>
-					</div>
-					<button type="submit" className="btn btn-primary align-self-center">Cadastrar Saída</button>
-				</form>
-			</div>
-			<h1 className="text-center m-3">Histórico de saída</h1>
-			<div style={{ height: '600px' }}>
-				<div className="h-100 overflow-y-auto">
-					<table className="table table-striped table-bordered table-hover " style={{ width: '100%', borderCollapse: 'collapse', margin: '0' }}>
-						<thead>
-							<tr>
-								<th scope="col">Nome</th>
-								<th scope="col">Quantidade</th>
-								<th scope="col">Data</th>
-								<th scope="col">Entrega</th>
-								<th scope="col">Entrega</th>
-								<th scope="col">...</th>
-							</tr>
-						</thead>
-						<tbody>
-							{saidas.map((saida) => (
-								<tr key={saida.id} className="align-middle">
-									<td>{saida.item.name}</td>
-									<td>{saida.quantity}</td>
-									<td>{formatDate(saida.withdrawalDate)}</td>
-									<td><button className="btn btn-success" onClick={() => handleReturnItem(saida.id)}>Devolver</button></td>
-									<td><button className="btn btn-danger" onClick={() => handleDeleteItem(saida.id)}>Excluir</button></td>
-									<td><button className="btn btn-primary" onClick={() => navigate(`/atualizarsaida/${saida.id}`)}>Atualizar</button></td>
+				<h1 className="text-center m-3">Histórico de saída</h1>
+				<div style={{ height: '600px' }}>
+					<div className="h-100 overflow-y-auto">
+						<table className="table table-striped table-bordered table-hover " style={{ width: '100%', borderCollapse: 'collapse', margin: '0' }}>
+							<thead>
+								<tr>
+									<th scope="col">Nome</th>
+									<th scope="col">Quantidade</th>
+									<th scope="col">Data</th>
+									<th scope="col">Entrega</th>
+									<th scope="col">Entrega</th>
+									<th scope="col">...</th>
 								</tr>
-							))}
-						</tbody>
-					</table>
+							</thead>
+							<tbody>
+								{saidas
+									.sort((a, b) => new Date(b.withdrawalDate).getTime() - new Date(a.withdrawalDate).getTime())
+									.map((saida) => (
+										<tr key={saida.id} className="align-middle">
+											<td>{saida.item.name}</td>
+											<td>{saida.quantity}</td>
+											<td>{formatDate(saida.withdrawalDate)}</td>
+											<td><button className="btn btn-success" onClick={() => handleReturnItem(saida.id)}>Devolver</button></td>
+											<td><button className="btn btn-danger" onClick={() => handleDeleteItem(saida.id)}>Excluir</button></td>
+											<td><button className="btn btn-primary" onClick={() => navigate(`/atualizarsaida/${saida.id}`)}>Atualizar</button></td>
+										</tr>
+									))}
+							</tbody>
+						</table>
+					</div>
 				</div>
 			</div>
-		</div>
 		</>
 	);
 }

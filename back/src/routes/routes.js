@@ -5,7 +5,7 @@ import { createItem, deleteItem, getItem, getItems, getItemsByName, updateItem }
 import { createEmployee, deleteEmployee, downloadNewEmployee, getEmployee, getEmployees, updateEmployee } from '../controllers/Employee/EmployeeController.js';
 import { getEmployeeCountByCompany, getEmployeeCountByDepartment } from '../controllers/Employee/CountEmployess.js';
 import { getEmployeesStartingToday } from '../controllers/Employee/NewEmployess.js';
-import { createWithdrawal, getAllWithdrawals, getItemOut, getItensOut, getWithdrawals, getWithdrawalsOut, getWithdrawalsOutPlus, giveItem, returnItem, returnItemAndAddQuantity, updateWithdrawal } from '../controllers/Item/ItensOut.js';
+import { createWithdrawal, getAllWithdrawals, getItemOut, getItensOut, getWithdrawals, getWithdrawalsOut, getWithdrawalsOutPlus, giveItem, returnItem, returnItemAndAddQuantity, updateWithdrawal, getWithdrawalsByItem, deleteItemWithWithdrawals, testAllWithdrawal } from '../controllers/Item/ItensOut.js';
 
 
 
@@ -57,7 +57,10 @@ routes.delete('/returnitem/:id', returnItem);
 routes.get('/getwithdrawalsout', getWithdrawalsOut);
 routes.put('/updatewithdrawal/:id', updateWithdrawal);
 routes.get('/getitemout/:id', getItemOut);
-routes.get('/getwithdrawalsoutplus', getWithdrawalsOutPlus)
+routes.get('/getwithdrawalsoutplus', getWithdrawalsOutPlus);
+routes.get('/getwithdrawalsbyitem/:itemId', getWithdrawalsByItem);
+routes.delete('/deleteitemwithwithdrawals/:itemId', deleteItemWithWithdrawals);
+routes.get('/testallwithdrawal', testAllWithdrawal);
 routes.get('/getallwithdrawals', getAllWithdrawals);
 routes.post('/newwithdrawal', createWithdrawal)
 

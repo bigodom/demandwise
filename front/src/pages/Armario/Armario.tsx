@@ -3,6 +3,7 @@ import Papa from 'papaparse';
 import api from '../../services/useApi';
 import { Cabinet } from '../../types/Cabinet';
 import { format } from 'date-fns';
+import { Employee } from '../../types/Employee';
 
 const Armario = () => {
 	const [armarios, setArmarios] = useState<Cabinet[]>([]);
@@ -12,9 +13,11 @@ const Armario = () => {
 	const [filtro, setFiltro] = useState('');
 	const [armariosDisponiveis, setArmariosDisponiveis] = useState(0);
 	const [armariosOcupados, setArmariosOcupados] = useState(0);
+	const [funcionarios, setFuncionarios] = useState<Employee[]>([]);
 
 	useEffect(() => {
 		fetchArmarios();
+		fetchFuncionarios();
 	}, []);
 
 	const fetchArmarios = async () => {
@@ -30,6 +33,16 @@ const Armario = () => {
 		}
 	};
 
+	const fetchFuncionarios = async () => {
+		try {
+			let res;
+			res = await api.get('/getemployees');
+			setFuncionarios(res.data);
+		} catch (error) {
+			console.log(error);
+		}
+	};
+
 	const getRowColorClass = (situation: string) => {
 		return situation === 'Ocupado' ? 'text-danger fw-bold' : 'text-success fw-bold';
 	};
@@ -37,7 +50,7 @@ const Armario = () => {
 	const handleUpdateWardrobe = async () => {
 		try {
 			console.log(number)
-			await api.put(`/cabinet/${number}`, { name: nomeOcupante, situation: 'Ocupado', date: new Date().toISOString() });
+			await api.put(`/cabinet/${number}`, { name: nomeOcupante.toUpperCase(), situation: 'Ocupado', date: new Date().toISOString() });
 			fetchArmarios();
 		} catch (error) {
 			console.log(error);
@@ -105,7 +118,7 @@ const Armario = () => {
 				<h1 className='text-center my-5' >Lista de Armários</h1>
 				<input type="text" className='form-control mb-3' placeholder='Digite o número do armário ou o nome da pessoa' value={filtro} onChange={handleFilterChange} />
 			</div>
-			<div style={{ height: '600px'}}>
+			<div style={{ height: '600px' }}>
 				<div className="h-100 overflow-y-auto ">
 					<table className='table table-striped table-bordered table-hover' style={{ width: '100%', borderCollapse: 'collapse' }}>
 						<thead>
@@ -145,7 +158,12 @@ const Armario = () => {
 							<label>
 								Nome do Ocupante:
 							</label>
-							<input type="text" className='form-control mb-3' value={nomeOcupante} onChange={handleNameChange} />
+							<input type="text" className='form-control mb-3' value={nomeOcupante} placeholder='Digite o nome do ocupante' onChange={handleNameChange} list="funcionarios" autoComplete='off'/>
+							<datalist id="funcionarios">
+								{funcionarios.map((funcionario) => (
+									<option key={funcionario.id} value={funcionario.name}>{funcionario.name}</option>
+								))}
+							</datalist>
 						</div>
 						<div className="modal-footer">
 							<button type="button" className="btn btn-primary" data-bs-dismiss="modal" onClick={() => handleUpdateWardrobe()}>Ocupar </button>

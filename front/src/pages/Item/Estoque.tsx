@@ -1,25 +1,56 @@
 import { useEffect, useState } from "react";
 import Papa from 'papaparse';
 import { Item } from "../../types/Item";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../../services/useApi";
 
 const Estoque: React.FC = () => {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [estoque, setEstoque] = useState<Item[]>([]);
-    const [filtroName, setFiltroName] = useState('');
-    const [filtroType, setFiltroType] = useState('');
-    const [filtroSector, setFiltroSector] = useState('');
+    const [filtroName, setFiltroName] = useState(searchParams.get('name') || '');
+    const [filtroType, setFiltroType] = useState(searchParams.get('type') || '');
+    const [filtroSector, setFiltroSector] = useState(searchParams.get('sector') || '');
     const [sortOrder] = useState('asc');
     const navigate = useNavigate();
+    
+    const [uniqueTypes, setUniqueTypes] = useState<string[]>([]);
+    const [uniqueSectors, setUniqueSectors] = useState<string[]>([]);
+    
+    const [showWithdrawals, setShowWithdrawals] = useState(false);
+    const [selectedItemWithdrawals, setSelectedItemWithdrawals] = useState<any[]>([]);
+    const [selectedItemName, setSelectedItemName] = useState('');
+    const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+
+    
 
     useEffect(() => {
+        const params = new URLSearchParams();
+        if (filtroName) params.set('name', filtroName);
+        if (filtroType) params.set('type', filtroType);
+        if (filtroSector) params.set('sector', filtroSector);
+        setSearchParams(params);
         fetchItems();
-    }, []);
-
+    }, [filtroName, filtroType, filtroSector, setSearchParams]);
+    
+    
     const fetchItems = async () => {
         try {
             const res = await api.get('/getitems');
             setEstoque(res.data);
+
+            const itemsList: Item[] = res.data || [];
+            const types = Array.from(new Set(
+                itemsList
+                    .map((i) => (i.type || '').trim())
+                    .filter((t) => t && t.length > 0)
+            ));
+            const sectors = Array.from(new Set(
+                itemsList
+                    .map((i) => (i.sector || '').trim())
+                    .filter((s) => s && s.length > 0)
+            ));
+            setUniqueTypes(types);
+            setUniqueSectors(sectors);
         } catch (error) {
             console.log(error);
         }
@@ -33,6 +64,16 @@ const Estoque: React.FC = () => {
     }
     const handleFilterSectorChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setFiltroSector(event.target.value)
+    }
+
+    const handleEditItem = (itemId: number) => {
+        // Preservar filtros na navegação
+        const params = new URLSearchParams();
+        if (filtroName) params.set('name', filtroName);
+        if (filtroType) params.set('type', filtroType);
+        if (filtroSector) params.set('sector', filtroSector);
+        
+        navigate(`/item/${itemId}?${params.toString()}`);
     }
 
     const sortedEstoque = [...estoque].sort((a: Item, b: Item) => {
@@ -63,7 +104,6 @@ const Estoque: React.FC = () => {
         }
     }
 
-    const [items, setItems] = useState<Item[]>([]);
     const [itemName, setItemName] = useState('');
     const [itemQuantity, setItemQuantity] = useState(0);
     const [itemType, setItemType] = useState('');
@@ -74,7 +114,7 @@ const Estoque: React.FC = () => {
 
     const handleCreateItem = async () => {
         try {
-            const verifyItem = items.find((item: Item) => item.name === itemName);
+            const verifyItem = estoque.find((item: Item) => item.name === itemName);
             if (verifyItem) {
                 window.alert('Item já cadastrado!');
                 return;
@@ -89,8 +129,16 @@ const Estoque: React.FC = () => {
             }
             await api.post('/item', data);
             fetchItems();
+            window.alert('Item cadastrado com sucesso!');
+            setItemName('');
+            setItemQuantity(0);
+            setItemType('');
+            setItemSector('');
+            setItemEan('');
+            setItemSize('');
         } catch (error) {
             console.log(error);
+            window.alert('Erro ao cadastrar item!');
         }
     }
 
@@ -123,6 +171,51 @@ const Estoque: React.FC = () => {
         document.body.removeChild(tempLink);
     }
 
+    const handleItemNameClick = async (itemId: number, itemName: string) => {
+        try {
+            const response = await api.get(`/getwithdrawalsbyitem/${itemId}`);
+            setSelectedItemWithdrawals(response.data);
+            setSelectedItemName(itemName);
+            setSelectedItemId(itemId);
+            setShowWithdrawals(true);
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+    const closeWithdrawalsModal = () => {
+        setShowWithdrawals(false);
+        setSelectedItemWithdrawals([]);
+        setSelectedItemName('');
+        setSelectedItemId(null);
+    };
+
+    const formatDate = (dateString: string) => {
+        return new Date(dateString).toLocaleDateString('pt-BR');
+    };
+
+    const handleDeleteItemWithWithdrawals = async () => {
+        if (!selectedItemId) return;
+
+        const confirmDelete = window.confirm(
+            `Deseja realmente excluir o item "${selectedItemName}" e todas as suas saídas? Esta ação não pode ser desfeita.`
+        );
+
+        if (!confirmDelete) {
+            return;
+        }
+
+        try {
+            await api.delete(`/deleteitemwithwithdrawals/${selectedItemId}`);
+            window.alert('Item e todas as suas saídas foram deletados com sucesso!');
+            closeWithdrawalsModal();
+            fetchItems(); // Recarregar a lista de itens
+        } catch (error) {
+            console.log(error);
+            window.alert('Erro ao deletar o item. Tente novamente.');
+        }
+    };
+
     return (
         <div className="container">
             <div className="row g-3 mt-3 border rounded p-4">
@@ -133,11 +226,21 @@ const Estoque: React.FC = () => {
                 </div>
                 <div className="col-sm-3">
                     <label htmlFor="type" className="form-label">Tipo</label>
-                    <input type="text" className="form-control" id="type" value={itemType} onChange={(e) => setItemType(e.target.value)} />
+                    <input type="text" className="form-control" id="type" value={itemType} onChange={(e) => setItemType(e.target.value)} list="type-list" autoComplete="off"/>
+                    <datalist id="type-list">
+                        {uniqueTypes.map((t) => (
+                            <option key={t} value={t} />
+                        ))}
+                    </datalist>
                 </div>
                 <div className="col-sm-3">
                     <label htmlFor="sector" className="form-label">Setor</label>
-                    <input type="text" className="form-control" id="sector" value={itemSector} onChange={(e) => setItemSector(e.target.value)} />
+                    <input type="text" className="form-control" id="sector" value={itemSector} onChange={(e) => setItemSector(e.target.value)} list="sector-list" autoComplete="off"/>
+                    <datalist id="sector-list">
+                        {uniqueSectors.map((s) => (
+                            <option key={s} value={s} />
+                        ))}
+                    </datalist>
                 </div>
                 <div className="col-sm-2">
                     <label htmlFor="quantity" className="form-label">Quantidade</label>
@@ -184,14 +287,22 @@ const Estoque: React.FC = () => {
                                     item.sector.toLowerCase().includes(filtroSector.toLowerCase()))
                                     .map((item: Item) => (
                                         <tr key={item.id} className="align-middle">
-                                            <td>{item.name}</td>
+                                            <td>
+                                                <button 
+                                                    className="btn btn-link p-0 text-decoration-none" 
+                                                    onClick={() => handleItemNameClick(item.id ?? 0, item.name)}
+                                                    style={{ border: 'none', background: 'none', color: '#0d6efd' }}
+                                                >
+                                                    {item.name}
+                                                </button>
+                                            </td>
                                             <td>{item.ean}</td>
                                             <td>{item.sector}</td>
                                             <td>{item.type}</td>
                                             <td className="text-center">{item.size}</td>
                                             <td className="text-center">{item.quantity}</td>
                                             <td>
-                                                <button className="btn btn-primary me-3" onClick={() => navigate(`/item/${item.id}`)}>Editar</button>
+                                                <button className="btn btn-primary me-3" onClick={() => handleEditItem(item.id ?? 0)}>Editar</button>
                                                 <button className="btn btn-danger" onClick={() => handleDeleteItem(item.id ?? 0)}>Excluir</button>
                                             </td>
                                         </tr>
@@ -207,6 +318,67 @@ const Estoque: React.FC = () => {
                     <button className="btn btn-primary" onClick={handleExportCSV}>Exportar CSV</button>
                 </div>
             </div>
+            
+            {showWithdrawals && (
+                <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
+                    <div className="modal-dialog modal-lg">
+                        <div className="modal-content">
+                            <div className="modal-header">
+                                <h5 className="modal-title">Saídas do Item: {selectedItemName}</h5>
+                                <button 
+                                    type="button" 
+                                    className="btn-close" 
+                                    onClick={closeWithdrawalsModal}
+                                ></button>
+                            </div>
+                            <div className="modal-body">
+                                {selectedItemWithdrawals.length === 0 ? (
+                                    <p>Nenhuma saída encontrada para este item.</p>
+                                ) : (
+                                    <div className="table-responsive">
+                                        <table className="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Funcionário</th>
+                                                    <th>Departamento</th>
+                                                    <th>Quantidade</th>
+                                                    <th>Data da Saída</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {selectedItemWithdrawals.map((withdrawal: any) => (
+                                                    <tr key={withdrawal.id}>
+                                                        <td>{withdrawal.employee?.name || 'N/A'}</td>
+                                                        <td>{withdrawal.employee?.department || 'N/A'}</td>
+                                                        <td>{withdrawal.quantity}</td>
+                                                        <td>{formatDate(withdrawal.withdrawalDate)}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="modal-footer">
+                                <button 
+                                    type="button" 
+                                    className="btn btn-danger me-2" 
+                                    onClick={handleDeleteItemWithWithdrawals}
+                                >
+                                    Deletar Item e Todas as Saídas
+                                </button>
+                                <button 
+                                    type="button" 
+                                    className="btn btn-secondary" 
+                                    onClick={closeWithdrawalsModal}
+                                >
+                                    Fechar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

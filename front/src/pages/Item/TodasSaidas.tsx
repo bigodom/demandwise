@@ -39,7 +39,7 @@ const TodasSaidas = () => {
 
             const formattedData = data.map((withdrawal: AllWithdrawal) => ({
                 ...withdrawal,
-                withdrawalDate: formatDate(withdrawal.withdrawalDate),
+                //withdrawalDate: formatDate(withdrawal.withdrawalDate),
                 // Armazenar a data original para filtragem
                 rawWithdrawalDate: withdrawal.withdrawalDate
             }));

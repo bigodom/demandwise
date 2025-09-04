@@ -42,8 +42,13 @@ async function getItem(req, res) {
 
 async function getItems(req, res) {
     try {
-        const items = await prisma.item.findMany();
-
+        const items = await prisma.item.findMany(
+            {
+                orderBy: {
+                    name: 'asc'
+                }
+            }
+        );
         res.json(items);
     }
     catch (error) {

@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { WithdrawalUpdate } from "../../types/Withdrawal";
 import api from "../../services/useApi";
-import { addHours, format, set } from "date-fns";
+import { addHours, format, subDays } from "date-fns";
+import { dateToISO, formatDate, getLocalDateISO } from "../../utils/dateFunctions";
 
 
 const AtualizaSaida = () => {
   const { id } = useParams<{ id: string }>();
   const [formData, setFormData] = useState<WithdrawalUpdate>({
-    withdrawalDate: new Date().toISOString(),
+    withdrawalDate: getLocalDateISO(),
     quantity: 0,
   })
   const [employeeId, setEmployeeId] = useState<number | null>(null);
@@ -29,7 +30,7 @@ const AtualizaSaida = () => {
     event.preventDefault();
     
     const data = {
-      withdrawalDate: format(addHours(formData.withdrawalDate, 3), "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"),
+      withdrawalDate: dateToISO(new Date(formData.withdrawalDate)),
       quantity: formData.quantity,
     }
     console.log(data);
@@ -46,13 +47,26 @@ const AtualizaSaida = () => {
     fetchWithdrawal();
   }, [id]);
 
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const oneWeekAgo = format(subDays(new Date(), 7), 'yyyy-MM-dd');
+
   return (
     <div className="container">
       <h1 className="text-center mt-3">Atualiza Saída</h1>
       <form onSubmit={handleAtualizaSaida}>
         <div className="mb-3">
           <label htmlFor="withdrawalDate" className="form-label">Data da Saída</label>
-          <input type="date" className="form-control" id="withdrawalDate" value={format(addHours(formData.withdrawalDate, 3), 'yyyy-MM-dd')} onChange={e => setFormData({ ...formData, withdrawalDate: e.target.value })} />
+          <input 
+            type="date" 
+            className="form-control" 
+            id="withdrawalDate" 
+            min={oneWeekAgo}
+            max={today}
+            style={{ userSelect: 'none', caretColor: 'transparent' }}
+            onKeyDown={(e) => e.preventDefault()}
+            value={formData.withdrawalDate.split('T')[0]}
+            onChange={e => setFormData({ ...formData, withdrawalDate: e.target.value })} 
+          />
         </div>
         <div className="mb-3">
           <label htmlFor="quantity" className="form-label">Quantidade</label>

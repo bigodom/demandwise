@@ -64,6 +64,7 @@ model Cabinet {
 
 model AllWithdrawal {
   id                 Int      @id @default(autoincrement())
+  idWithdrawal       Int
   withdrawalDate     DateTime
   itemId             Int
   itemName           String
