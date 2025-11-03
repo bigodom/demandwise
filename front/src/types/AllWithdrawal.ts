@@ -1,5 +1,6 @@
 export type AllWithdrawal = {
     id: number;
+    idWithdrawal: number;
     withdrawalDate: string;
     itemId: number;
     itemName: string;

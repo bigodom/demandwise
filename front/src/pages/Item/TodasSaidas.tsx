@@ -123,11 +123,12 @@ const TodasSaidas = () => {
         fetchAllWithdrawals();
     }, []);
 
-    const columns = ['id', 'withdrawalDate', 'itemId', 'itemName', 'itemType', 'itemSector', 'itemSize', 'itemEan', 'quantity',
+    const columns = ['id', 'idWithdrawal', 'withdrawalDate', 'itemId', 'itemName', 'itemType', 'itemSector', 'itemSize', 'itemEan', 'quantity',
         'employeeName', 'employeeId', 'employeeRole', 'employeeCompany', 'employeeDepartment'];
 
     const columnDisplayNames = {
         id: 'ID',
+        idWithdrawal: 'id saida',
         withdrawalDate: 'Data de Saída',
         itemId: 'Item ID',
         itemName: 'Nome do Item',
@@ -158,22 +159,29 @@ const TodasSaidas = () => {
 
     const handleExportAllWithdrawals = () => {
         // Extrai os dados relevantes para o CSV
-        const csvData = allWithdrawals.map((withdrawal) => ({
-            ID: withdrawal.id,
-            'Data de Saída': withdrawal.withdrawalDate,
-            'Item ID': withdrawal.itemId,
-            'Nome do Item': withdrawal.itemName,
-            'Tipo do Item': withdrawal.itemType,
-            'Setor do Item': withdrawal.itemSector,
-            'Tamanho do Item': withdrawal.itemSize,
-            'EAN do Item': withdrawal.itemEan,
-            Quantidade: withdrawal.quantity,
-            'Nome do Funcionário': withdrawal.employeeName,
-            'Funcionário ID': withdrawal.employeeId,
-            'Cargo do Funcionário': withdrawal.employeeRole,
-            'Empresa do Funcionário': withdrawal.employeeCompany,
-            'Departamento do Funcionário': withdrawal.employeeDepartment,
-        }));
+        const csvData = allWithdrawals.map((withdrawal) => {
+            // Converter data para formato dia/mês/ano
+            const date = new Date(withdrawal.withdrawalDate);
+            const formattedDate = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+            
+            return {
+                ID: withdrawal.id,
+                idWithdrawal: withdrawal.idWithdrawal,
+                'Data de Saída': formattedDate,
+                'Item ID': withdrawal.itemId,
+                'Nome do Item': withdrawal.itemName,
+                'Tipo do Item': withdrawal.itemType,
+                'Setor do Item': withdrawal.itemSector,
+                'Tamanho do Item': withdrawal.itemSize,
+                'EAN do Item': withdrawal.itemEan,
+                Quantidade: withdrawal.quantity,
+                'Nome do Funcionário': withdrawal.employeeName,
+                'Funcionário ID': withdrawal.employeeId,
+                'Cargo do Funcionário': withdrawal.employeeRole,
+                'Empresa do Funcionário': withdrawal.employeeCompany,
+                'Departamento do Funcionário': withdrawal.employeeDepartment,
+            };
+        });
 
         const csv = Papa.unparse(csvData, {
             columns: [

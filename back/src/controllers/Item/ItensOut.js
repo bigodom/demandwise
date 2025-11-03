@@ -25,7 +25,6 @@ async function giveItem(req, res) {
     }
 
     try {
-
         // Salvar na tabela Withdrawal
         const newWithdrawal = await prisma.withdrawal.create({
             data: {
@@ -35,9 +34,10 @@ async function giveItem(req, res) {
             }
         });
 
-        // Salvar na tabela AllWithdrawal
+        // Salvar na tabela AllWithdrawal, agora com o idWithdrawal correto
         const allWithdrawalData = {
             withdrawalDate: withdrawalDate ? new Date(withdrawalDate) : new Date(),
+            idWithdrawal: newWithdrawal.id, // Corrigido para usar o id do withdrawal criado
             itemId: itemId,
             itemName: verifyItem.name,
             itemType: verifyItem.type,
@@ -51,6 +51,7 @@ async function giveItem(req, res) {
             employeeCompany: employee.company,
             employeeDepartment: employee.department
         };
+        console.log(allWithdrawalData)
 
         const newAllWithdrawal = await prisma.allWithdrawal.create({
             data: allWithdrawalData
